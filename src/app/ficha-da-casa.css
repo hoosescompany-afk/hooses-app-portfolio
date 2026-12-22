@@ -1,0 +1,200 @@
+/* ---------------------------------------------------------------------------
+   FICHA DA CASA  ·  a página de uma casa (/casas/:id)
+   ----------------------------------------------------------------------------
+   A terceira página-filha da gestão, ao lado da do inquilino e da do contrato,
+   e com a mesma disposição: duas colunas no computador, uma no telemóvel. As
+   peças são as de `componentes/Fichas.tsx`. Ver os cadernos
+   `docs/cadernos/2026-10-07-casas.md` e, para a edição secção a secção,
+   `2026-10-07-casa-configuravel.md`: as folhas têm o CSS delas
+   (`folhas-da-casa.css`, `editar-casa.css`, `assinatura.css`).
+
+   As regras que as outras três fichas partilham no `gestao.css` — o valor que
+   parte e encosta à direita — estão escritas para `.ficha-da-unidade`,
+   `.ficha-do-inquilino` e `.ficha-do-contrato`, e esta página não é nenhuma
+   delas; a que precisa vai repetida aqui, até subir para lá.
+   ------------------------------------------------------------------------ */
+
+/* O Voltar e o cabeçalho, juntos e colados, como nas outras fichas: com o vão
+   da página entre os dois, a ligação lia-se como um bloco solto por cima do
+   título em vez de lhe pertencer. */
+.ficha-da-casa__topo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--o-space-4);
+}
+
+/* A casa, os donos, a conta e os papéis à esquerda, a 360; o que se arrenda e
+   o que lá se passa à direita. Duas colunas só acima dos 860, o corte das
+   outras fichas e pela mesma razão: abaixo dele a coluna da direita descia dos
+   440 e as linhas de rótulo e valor partiam. */
+.ficha-da-casa {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: var(--o-space-6) var(--o-space-8);
+}
+@media (min-width: 861px) {
+  .ficha-da-casa { grid-template-columns: 360px minmax(0, 1fr); }
+}
+.ficha-da-casa__coluna {
+  display: flex;
+  flex-direction: column;
+  gap: var(--o-space-6);
+  min-width: 0;
+}
+
+/* Os Créditos abrem-se pelo endereço ("Ver os créditos" das Despesas,
+   `#creditos`): a secção pára por baixo da barra, e não debaixo dela. */
+.ficha-da-casa__creditos { scroll-margin-top: calc(var(--altura-da-barra, 0px) + var(--o-space-6)); }
+
+/* Numa coluna só, os cartões não vão pela ordem das colunas, e sim pela da
+   pressa, como na ficha do rascunho: logo a seguir à casa, os quartos — ou a
+   casa inteira —, os acessos, que se procuram à pressa (decisão 1 do caderno
+   da vida da casa), e o que está em aberto, que é o que se vem cá ver de
+   telemóvel na mão, com os avisos e as instruções logo a seguir; os donos, a
+   conta e os papéis depois; os espaços e as regras da casa, que mudam pouco, a
+   seguir; as fotografias no fim. As colunas
+   deixam de ser caixas, e a grelha ordena os cartões. Numa casa arrendada
+   inteira não há espaços nem regras, e os números que saltam não fazem
+   falta. */
+@media (max-width: 860px) {
+  .ficha-da-casa > .ficha-da-casa__coluna { display: contents; }
+  .ficha-da-casa__a-casa { order: 1; }
+  .ficha-da-casa__unidades { order: 2; }
+  .ficha-da-casa__acessos { order: 3; }
+  .ficha-da-casa__manutencao { order: 4; }
+  .ficha-da-casa__avisos { order: 5; }
+  .ficha-da-casa__instrucoes { order: 5; }
+  .ficha-da-casa__proprietarios { order: 6; }
+  .ficha-da-casa__conta { order: 7; }
+  .ficha-da-casa__comissao { order: 7; }
+  .ficha-da-casa__investimento { order: 7; }
+  .ficha-da-casa__creditos { order: 7; }
+  .ficha-da-casa__legais { order: 8; }
+  .ficha-da-casa__espacos { order: 9; }
+  .ficha-da-casa__regras { order: 10; }
+  .ficha-da-casa__documentos { order: 11; }
+  .ficha-da-casa__fotografias { order: 12; }
+}
+
+/* Os painéis brancos sangram até aos bordos do cartão, como nas outras fichas:
+   o corpo de um `.o-card` tem 20 de recuo e não os 24 de um pop-up. */
+.ficha-da-casa .consumos__conta {
+  margin-inline: calc(var(--o-space-7) * -1);
+  padding-inline: var(--o-space-7);
+}
+
+/* Um valor comprido — a morada, o nome de um titular, um email — parte, e
+   encosta à direita como os outros, em vez de empurrar o painel para fora do
+   cartão. É a regra do `gestao.css` para as outras três fichas. */
+.ficha-da-casa .consumos__linha dd {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  text-align: right;
+}
+
+/* A etiqueta do estado e a sua legenda — quanto está em atraso —, no valor de
+   uma linha. Numa coluna estreita a legenda desce para baixo da etiqueta,
+   encostada à direita como ela, como na ficha do contrato. */
+.ficha-da-casa .consumos__linha .residente__valor {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  row-gap: var(--o-space-1);
+}
+
+/* A capa: a primeira fotografia da casa, em largura inteira por cima do corpo
+   do cartão, com os cantos dele — o cartão já corta o que sai. 3:2, como as
+   fotografias que lá entram e como o cartaz dos cartões da comunidade, e o
+   mesmo filete por baixo a separá-la do vidro. */
+.ficha-da-casa__capa {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  background: var(--o-bg-sunken);
+  border-bottom: 1px solid var(--o-border-subtle);
+}
+
+/* Rótulo por cima e valor por baixo, encostados à esquerda: a conta da renda
+   e os dados legais. Um IBAN, um titular de dois nomes e uma frase inteira da
+   caderneta predial não cabem ao lado do rótulo na coluna de 360, e partidos
+   à direita liam-se aos bocados. Um filete entre linhas, como nas listas das
+   fichas: cada linha tem duas, e sem ele o valor de uma lia-se como o rótulo
+   da seguinte. */
+.ficha-da-casa__empilhadas .consumos__linha {
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--o-space-1);
+}
+.ficha-da-casa__empilhadas .consumos__linha dd { text-align: left; }
+.ficha-da-casa__empilhadas .consumos__linha + .consumos__linha {
+  padding-top: var(--o-space-5);
+  border-top: 1px solid var(--o-border-subtle);
+}
+
+/* As listas dentro do painel branco — as unidades e as ocorrências —, uma
+   linha cada: o nome e, por baixo, o pormenor; à direita a etiqueta, e a seta
+   quando a linha abre alguma coisa. A anatomia é a de um item de lista
+   (`.residente__item`), sem o azulejo, como os contratos na ficha do
+   inquilino, e com o mesmo filete entre linhas. */
+.ficha-da-casa__lista { list-style: none; }
+.ficha-da-casa__lista > li + li {
+  padding-top: var(--o-space-5);
+  border-top: 1px solid var(--o-border-subtle);
+}
+/* A linha de uma unidade é um botão que abre a folha dela: ocupa a largura
+   toda e larga o fundo e o aro que o agente do navegador lhe dá. */
+.ficha-da-casa__linha {
+  width: 100%;
+  border: 0;
+  background: none;
+  text-align: left;
+}
+/* O nome é texto de apoio e não título, para ficar do tamanho dos rótulos do
+   painel. Numa linha que se carrega vai a acento, como as outras ligações das
+   fichas, e sublinha com rato; numa que não se carrega — uma ocorrência —
+   fica em tinta. */
+.ficha-da-casa__nome {
+  font-size: var(--o-texto-apoio);
+  font-weight: var(--o-weight-medium);
+}
+.ficha-da-casa__linha .ficha-da-casa__nome { color: var(--o-accent-text); }
+/* Um valor à direita de uma linha, como a prestação de um crédito: do tamanho do
+   nome, com os algarismos tabulares e sem partir. */
+.ficha-da-casa__valor {
+  font-size: var(--o-texto-apoio);
+  font-weight: var(--o-weight-semibold);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Um código de acesso: o nome e a legenda com o lápis à direita, alinhado pela
+   primeira linha (regra 5), e os campos por baixo, tapados pelo `Segredo`, como
+   nos Acessos do residente (`.acesso__campos`). A linha não se carrega: o que
+   se carrega são as chaves e o lápis. */
+.ficha-da-casa__codigo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--o-space-4);
+  min-width: 0;
+}
+.ficha-da-casa__codigo-cabeca {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--o-space-4);
+  min-width: 0;
+}
+@media (hover: hover) and (pointer: fine) {
+  .ficha-da-casa__linha:hover .ficha-da-casa__nome {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+}
+
+/* "Preparar contrato" fica do tamanho do rótulo, à esquerda, e não da largura
+   da secção, como o "Acrescentar fotografias". Os "Editar" e as outras ações
+   de cada secção vão numa linha no fim dela (`.editar-casa__accoes`, em
+   `editar-casa.css`), que é onde as secções dos espaços e das regras já as
+   tinham. */
+.ficha-da-casa__accao { align-self: flex-start; }

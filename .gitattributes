@@ -1,0 +1,17 @@
+# Binários: o git não lhes mexe nas quebras de linha.
+# Nesta máquina o core.autocrlf está ligado, e os PDF de exemplo, que por dentro
+# são texto puro, passavam a levar CRLF ao sair do repositório — e um PDF com os
+# bytes deslocados deixa de abrir.
+*.pdf  binary
+*.webp binary
+*.gif  binary
+*.png  binary
+*.jpg  binary
+*.jpeg binary
+*.mp4  binary
+*.wav  binary
+*.mp3  binary
+*.woff2 binary
+*.woff binary
+*.ttf  binary
+*.otf  binary

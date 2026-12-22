@@ -1,0 +1,33 @@
+/* ---------------------------------------------------------------------------
+   O QUE FALTA AO DOCUMENTO  ·  a lista das faltas
+   ----------------------------------------------------------------------------
+   Ver docs/cadernos/2026-10-07-documento-em-pdf.md, secção 3, e o componente
+   `componentes/FaltasDoDocumento.tsx`.
+
+   A anatomia é a da lista que vivia por cima da folha do contrato, na página
+   do documento, e que veio para as fichas quando o documento passou a ser o
+   PDF. É uma parte de um cartão e não um item: não se eleva. A lista é texto
+   de apoio, e cada linha é a frase inteira do que falta, para se ler sem abrir
+   o documento; o marcador leva a cor de estado, e o texto diz o que é.
+   ------------------------------------------------------------------------ */
+
+.faltas-do-documento {
+  display: flex;
+  flex-direction: column;
+  gap: var(--o-space-5);
+  min-width: 0;
+  /* O vão que a caixa já dá, para a nota o descontar (ver `.nota`, no
+     casca.css): sem isto herdava o de quem a contém — os 24 da página, dentro
+     de um cartão solto — e colava-se à lista. */
+  --o-vao-do-pai: var(--o-space-5);
+}
+
+.faltas-do-documento__lista {
+  display: flex;
+  flex-direction: column;
+  gap: var(--o-space-3);
+  padding-left: var(--o-space-7);
+  font-size: var(--o-texto-apoio);
+  color: var(--o-text-primary);
+}
+.faltas-do-documento__lista li::marker { color: var(--o-warning); }

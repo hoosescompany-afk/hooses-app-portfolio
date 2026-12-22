@@ -1,0 +1,166 @@
+/* ============================================================================
+   HOOSES — MOVIMENTO
+   ----------------------------------------------------------------------------
+   As regras de movimento do sistema, num sitio so. Cada componente importa
+   estas primitivas em vez de inventar curvas e duracoes proprias.
+
+   Antes de animar seja o que for, tres perguntas:
+
+   1. DEVE animar?
+      Visto 100+ vezes por dia (atalhos de teclado, command palette) → nunca.
+      Dezenas de vezes por dia (hover, navegacao) → reduzir ao minimo.
+      Ocasional (modais, drawers, toasts) → animacao normal.
+      Raro (primeira utilizacao, celebracao) → pode ter graca.
+
+   2. PARA QUE serve?
+      Consistencia espacial · indicacao de estado · explicacao · resposta ao
+      gesto · evitar mudancas bruscas. Se a resposta e "fica giro" e o
+      utilizador ve isto muitas vezes, nao animar.
+
+   3. QUE curva e QUE duracao?
+      Entrada ou saida → ease-out. Movimento no ecra → ease-in-out.
+      Hover e cor → ease. Movimento constante → linear.
+      Interface abaixo de 300 ms. Saida sempre mais rapida do que a entrada.
+   ========================================================================== */
+
+/* ---------------------------------------------------------------------------
+   PRESSAO  ·  .o-pressable
+   Qualquer coisa que se carrega encolhe um pouco. E a confirmacao de que a
+   interface ouviu o gesto. Subtil: entre 0,95 e 0,98.
+   ------------------------------------------------------------------------ */
+.o-pressable {
+  transition: transform var(--o-dur-press) var(--o-ease-out);
+}
+.o-pressable:active:not([disabled]):not([aria-disabled="true"]) {
+  transform: scale(0.97);
+}
+
+/* ---------------------------------------------------------------------------
+   ELEVACAO NO HOVER  ·  .o-lift
+   So em dispositivos com rato: o toque dispara :hover ao tocar, o que produz
+   falsos positivos.
+   ------------------------------------------------------------------------ */
+.o-lift {
+  transition: transform var(--o-dur-menu) var(--o-ease-out),
+              box-shadow var(--o-dur-menu) var(--o-ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .o-lift:hover:not([disabled]) { transform: translateY(-2px); }
+}
+.o-lift:active:not([disabled]) { transform: translateY(0) scale(0.99); }
+
+/* ---------------------------------------------------------------------------
+   ENTRADA  ·  .o-enter
+   Transicao com @starting-style, nao keyframe: pode ser interrompida e
+   redirecionada a meio. Nunca comecar em scale(0) — nada no mundo real
+   aparece do nada.
+   ------------------------------------------------------------------------ */
+.o-enter {
+  opacity: 1;
+  transform: none;
+  transition: opacity var(--o-dur-menu) var(--o-ease-out),
+              transform var(--o-dur-menu) var(--o-ease-out);
+}
+@starting-style {
+  .o-enter { opacity: 0; transform: translateY(8px) scale(0.98); }
+}
+
+/* Variante sem deslocamento, para quando so falta suavizar o aparecimento. */
+.o-enter--fade { transform: none; }
+@starting-style {
+  .o-enter--fade { opacity: 0; transform: none; }
+}
+
+/* ---------------------------------------------------------------------------
+   CASCATA  ·  .o-stagger > *
+   Itens que entram juntos entram em cascata curta. Decorativo: nunca bloqueia
+   a interacao. Intervalos longos fazem a interface parecer lenta.
+   ------------------------------------------------------------------------ */
+.o-stagger > * {
+  opacity: 0;
+  transform: translateY(6px);
+  animation: o-stagger-in var(--o-dur-menu) var(--o-ease-out) forwards;
+}
+.o-stagger > *:nth-child(1) { animation-delay: 0ms; }
+.o-stagger > *:nth-child(2) { animation-delay: var(--o-stagger); }
+.o-stagger > *:nth-child(3) { animation-delay: calc(var(--o-stagger) * 2); }
+.o-stagger > *:nth-child(4) { animation-delay: calc(var(--o-stagger) * 3); }
+.o-stagger > *:nth-child(5) { animation-delay: calc(var(--o-stagger) * 4); }
+.o-stagger > *:nth-child(6) { animation-delay: calc(var(--o-stagger) * 5); }
+.o-stagger > *:nth-child(n + 7) { animation-delay: calc(var(--o-stagger) * 6); }
+
+@keyframes o-stagger-in {
+  to { opacity: 1; transform: none; }
+}
+
+/* ---------------------------------------------------------------------------
+   PRESSAO NOS ELEMENTOS DO SISTEMA
+   A lista e explicita de proposito: um seletor universal apanharia coisas que
+   nao sao premiveis (linhas de leitura, rotulos, contentores).
+
+   Ficam de fora, com motivo:
+     .o-cmdk__item  — a paleta e conduzida pelo teclado dezenas de vezes por
+                      dia; animar a escolha le-se como atraso.
+     .o-person      — e uma linha de leitura com controlos dentro, nao um botao.
+   ------------------------------------------------------------------------ */
+:is(.o-tab, .o-pagination__page, .o-segment__item, .o-table__sort,
+    .o-daterange__preset, .o-combobox__option, .o-listbox__option,
+    .o-multiselect__option, .o-menu__item, .o-sidebar__title,
+    .o-toolcall__head, .o-reasoning__trigger, .o-tree__row) {
+  /* Acrescenta `transform` a lista que o componente ja declarou, sem lhe
+     mexer na duracao. */
+  transition-property: background-color, color, border-color, box-shadow, opacity, transform;
+}
+:is(.o-tab, .o-pagination__page, .o-segment__item, .o-table__sort,
+    .o-daterange__preset, .o-combobox__option, .o-listbox__option,
+    .o-multiselect__option, .o-menu__item, .o-sidebar__title,
+    .o-toolcall__head, .o-reasoning__trigger):active:not([disabled]) {
+  transform: scale(0.97);
+}
+/* Linhas de largura total encolhem menos: a 0,97 a linha parece saltar. */
+.o-tree__row:active { transform: scale(0.995); }
+/* O botao de "ir para o fim" ja usa transform para se centrar. */
+.o-jump.is-visible:active { transform: translate(-50%, 0) scale(0.96); }
+
+/* Cascata so em opacidade, para listas cujos itens usam transform no hover. */
+.o-stagger--fade > * { transform: none; animation-name: o-stagger-fade; }
+@keyframes o-stagger-fade { to { opacity: 1; } }
+
+/* ---------------------------------------------------------------------------
+   MOVIMENTO REDUZIDO
+   Reduzido nao e zero. Mantem-se o que ajuda a compreender — opacidade e cor —
+   e retira-se o deslocamento, a escala e os ciclos infinitos decorativos.
+   ------------------------------------------------------------------------ */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    /* Nada se desloca nem roda. */
+    transition-property: opacity, background-color, border-color, color, box-shadow, fill, stroke !important;
+    transition-duration: 120ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+  .o-pressable:active, .o-lift:hover, .o-lift:active { transform: none !important; }
+  /* O .o-btn traz pressao propria, fora do .o-pressable, e ficava de fora. */
+  .o-btn:active { transform: none !important; }
+  .o-stagger > * { opacity: 1; transform: none; animation: none; }
+  /* As barras de nivel sao postas por JS: sem isto saltariam sem transicao. */
+  .o-levels__bar { transform: scaleY(0.45) !important; }
+  @starting-style {
+    .o-enter { transform: none; }
+  }
+  /* Os indicadores de progresso continuam a girar: comunicam que algo decorre,
+     mas devagar e sem deslocamento no ecra. */
+  .o-btn.is-loading::after,
+  .o-step__spin,
+  .o-generating__orb {
+    animation-duration: 1.6s !important;
+    animation-iteration-count: infinite !important;
+  }
+  .o-generating__orb { animation-name: o-orb-reduced !important; }
+}
+
+@keyframes o-orb-reduced {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.55; }
+}

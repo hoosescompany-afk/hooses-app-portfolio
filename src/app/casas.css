@@ -1,0 +1,17 @@
+/* ---------------------------------------------------------------------------
+   CASAS  ·  a lista das casas, em cartões e em tabela
+   ----------------------------------------------------------------------------
+   Irmã das listas dos Quartos, dos Inquilinos e dos Contratos, com as mesmas
+   peças; aqui ficaria só o que é dela, e a 7 de outubro de 2026 não é nada.
+
+   Os cartões são os dos Quartos tal como estão — a grelha `.quartos__cartoes`,
+   o azulejo `.residente__icone` (com a capa das fotografias da casa, pelo
+   `.azulejo-da-unidade`), o lado `.quartos__lado` com a etiqueta e a ocupação,
+   a linha de baixo `.reserva__meta` com a localidade e o que a casa é —, a
+   barra de filtros é a partilhada e a vista é a `.quartos__vista`. A tabela é
+   a `.o-table` da gestão, que já não parte as células e encosta os números à
+   direita.
+
+   Fica o ficheiro, importado no `index.css`, para o dia em que a lista tiver
+   alguma coisa que as outras não têm: é aqui que entra, e não no `gestao.css`.
+   ------------------------------------------------------------------------ */

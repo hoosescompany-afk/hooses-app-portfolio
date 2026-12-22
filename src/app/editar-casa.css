@@ -1,0 +1,125 @@
+/* ---------------------------------------------------------------------------
+   EDITAR A CASA  ·  os espaços e equipamentos, e as regras da casa
+   ----------------------------------------------------------------------------
+   Ver docs/cadernos/2026-10-07-casa-configuravel.md, secção 3. A lista dos
+   espaços (`componentes/ListaDeEspacos.tsx`), a folha de um espaço
+   (`FolhaDoEspaco.tsx`), a secção e a folha das regras (`FolhaDasRegras.tsx`) e
+   as peças dos campos que as duas folhas partilham (`PecasDosCampos.tsx`).
+
+   Quase tudo é de outros sítios, e de propósito, como nas outras folhas da
+   ficha da casa (`folhas-da-casa.css`): a folha é a `Folha`, em vidro e sem
+   painel branco, como o "Mudar condições"; as escolhas em pílulas são as do
+   "Onde" de levantar uma ocorrência (`.levantar__pilulas` com
+   `.o-segment__item.marcar__duracao`); o par de campos, a unidade dentro do
+   campo e o grupo são os das condições do contrato (`.condicoes__par`,
+   `.condicoes__sufixo`); as linhas da lista são as das unidades da ficha da casa
+   (`.consumos__conta.ficha-da-casa__lista`, `.ficha-da-casa__linha`); a frase do
+   que se fez é a do percurso do rascunho (`.percurso__feito`,
+   `.percurso__frase`); e o Apagar é o da ficha de uma ocorrência
+   (`.ficha__eliminar`). Aqui fica só a disposição do que é novo.
+
+   Só tokens. O texto de apoio vai pelo `--o-texto-apoio`; os campos ficam com
+   as regras do `casca.css` (16 no telemóvel).
+   ------------------------------------------------------------------------ */
+
+/* --- A folha ------------------------------------------------------------------
+   Uma pilha de grupos — o que é, o que tem, como se usa; ou uma regra cada um
+   —, separados por um filete: são folhas compridas, e o filete diz onde acaba
+   um assunto e começa o outro sem uma linha de texto a dizê-lo. As notas
+   descontam o vão (`.nota`, no casca.css). */
+.editar-casa__ecra {
+  display: flex;
+  flex-direction: column;
+  gap: var(--o-space-8);
+  --o-vao-do-pai: var(--o-space-8);
+}
+.editar-casa__ecra > .o-body { margin: 0; }
+
+/* Um grupo: a etiqueta em caixa alta e os campos, mais juntos entre si do que
+   dos outros grupos, para se lerem como uma coisa só. */
+.editar-casa__grupo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--o-space-6);
+  --o-vao-do-pai: var(--o-space-6);
+  min-width: 0;
+}
+.editar-casa__grupo > .o-overline { margin: 0; }
+.editar-casa__grupo > .o-body { margin: 0; }
+.editar-casa__grupo + .editar-casa__grupo {
+  padding-top: var(--o-space-8);
+  border-top: 1px solid var(--o-border-subtle);
+}
+
+/* O que um espaço tem, e os serviços da taxa: caixas de escolha em colunas
+   enquanto couberem, uma por linha no telemóvel. Cada caixa alinha pela
+   primeira linha do texto, que é como o `.o-choice` já nasce. */
+.editar-casa__caixas {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
+  gap: var(--o-space-4) var(--o-space-6);
+}
+
+/* Escrever uma coisa que a lista não tem: o campo e o botão na mesma linha,
+   o botão do tamanho do rótulo. */
+.editar-casa__acrescentar {
+  display: flex;
+  gap: var(--o-space-4);
+}
+.editar-casa__acrescentar > .o-input { flex: 1 1 auto; }
+.editar-casa__acrescentar > .o-btn { flex: none; }
+
+/* Um par de campos e o que se diz dele por baixo — o horário, o limite —, mais
+   perto do par do que do campo seguinte. */
+.editar-casa__pilha-curta {
+  display: flex;
+  flex-direction: column;
+  gap: var(--o-space-3);
+}
+.editar-casa__sob-o-par {
+  display: flex;
+  flex-direction: column;
+  gap: var(--o-space-2);
+}
+
+/* Um período do dia com o seu nome por cima: "Nos dias úteis", das e às. */
+.editar-casa__horas {
+  display: flex;
+  flex-direction: column;
+  gap: var(--o-space-3);
+  min-width: 0;
+}
+
+/* O que o Regulamento Interno diz, por baixo de cada regra, e o "Repor" à
+   direita quando a casa diz outra coisa. Texto de apoio, recessivo: é a
+   referência, e o que se edita está por cima. */
+.editar-casa__omissao {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--o-space-3) var(--o-space-5);
+  font-size: var(--o-texto-apoio);
+  color: var(--o-text-tertiary);
+}
+.editar-casa__omissao > .o-btn { flex: none; }
+
+/* A recusa da loja vive no fim da folha, viva desde o princípio. Vazia, não
+   deixa o vão da pilha por baixo da última nota. */
+.editar-casa__razao:empty { margin-top: calc(var(--o-space-8) * -1); }
+
+/* A confirmação de apagar, no rodapé: ocupa a linha toda por cima dos botões,
+   que ao lado dela, num telemóvel, ficavam espremidos até não caberem. Sem o
+   afastamento de uma nota, que ali não explica nada que esteja por cima. */
+.editar-casa__confirmacao { flex-basis: 100%; }
+.editar-casa__confirmacao > .nota { margin-top: 0; }
+
+/* --- A secção na ficha ---------------------------------------------------------
+   Os botões da secção — "Acrescentar espaço ou equipamento", "Começar pelo
+   conjunto típico", "Editar" — ficam do tamanho do rótulo, à esquerda, como o
+   "Copiar IBAN" da ficha, e partem para a linha de baixo quando não cabem. */
+.editar-casa__accoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--o-space-4);
+}

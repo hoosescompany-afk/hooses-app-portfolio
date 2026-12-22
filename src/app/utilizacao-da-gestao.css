@@ -1,0 +1,161 @@
+/* ---------------------------------------------------------------------------
+   UTILIZAÇÃO DA GESTÃO
+   ----------------------------------------------------------------------------
+   A casa e o separador por cima, os indicadores, o mapa de calor, as linhas
+   dos fechos e do acerto, e a folha que fecha espaços (caderno
+   `docs/cadernos/2026-10-12-utilizacao.md`). As linhas vestem a forma das do
+   Painel (`.painel__lista`, `.painel__cartao`), e o cabeçalho dos gráficos é o
+   de `grafico.css`.
+   ------------------------------------------------------------------------ */
+
+/* A casa e o separador na mesma linha, a casa primeiro: o menu da casa é o
+   botão dos filtros, curto, e os separadores cabem ao lado; num ecrã estreito
+   descem para a linha de baixo. */
+.uso__barra {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--o-space-4);
+  min-width: 0;
+}
+.uso__periodo { display: flex; min-width: 0; }
+
+/* --- O mapa de calor ------------------------------------------------------- */
+
+/* Uma tabela de colunas iguais: o rótulo de cada linha à esquerda e as horas a
+   seguir, com um vão fino entre células. */
+.mapa__tabela {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 3px;
+  margin-inline: -3px;
+}
+.mapa__canto,
+.mapa__rotulo { width: 168px; }
+.mapa__eixo {
+  display: table-cell;
+  height: var(--o-eixo-texto);
+  padding: 0;
+  font-weight: inherit;
+  text-align: left;
+  white-space: nowrap;
+  overflow: visible;
+}
+.mapa__rotulo {
+  padding: 0 var(--o-space-3) 0 0;
+  font-size: var(--o-texto-apoio);
+  font-weight: var(--o-weight-medium);
+  color: var(--o-text-primary);
+  text-align: left;
+  white-space: nowrap;
+}
+/* O ícone e o nome numa linha, dentro da célula: a célula de uma tabela não se
+   faz flexível sem deixar de ser célula. */
+.mapa__rotulo-corpo {
+  display: flex;
+  align-items: center;
+  gap: var(--o-space-3);
+  min-width: 0;
+}
+.mapa__rotulo-corpo .o-icon { flex: none; color: var(--o-accent); }
+.mapa__nome {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@media (max-width: 640px) {
+  .mapa__canto,
+  .mapa__rotulo { width: 92px; }
+  .mapa__rotulo-corpo .o-icon { display: none; }
+}
+
+/* Os tons: o acento em cinco degraus de opacidade, por cima do vidro do
+   cartão, e o zero no recesso da superfície. A hora fechada fica em branco,
+   com um filete: não é zero, é nada para medir. O raio é o do topo das
+   barras. */
+.mapa__celula,
+.mapa__amostra {
+  height: 26px;
+  padding: 0;
+  border-radius: 4px;
+  background: var(--o-surface-inset);
+}
+.mapa__amostra { display: inline-block; width: 16px; height: 12px; }
+[data-tom="fechado"] { background: transparent; box-shadow: inset 0 0 0 1px var(--o-border-subtle); }
+[data-tom="1"] { background: color-mix(in srgb, var(--o-accent) 16%, transparent); }
+[data-tom="2"] { background: color-mix(in srgb, var(--o-accent) 34%, transparent); }
+[data-tom="3"] { background: color-mix(in srgb, var(--o-accent) 54%, transparent); }
+[data-tom="4"] { background: color-mix(in srgb, var(--o-accent) 76%, transparent); }
+[data-tom="5"] { background: var(--o-accent); }
+.mapa__legenda { gap: var(--o-space-2); }
+
+/* --- As linhas: os fechos e o acerto -------------------------------------- */
+
+.uso__lista { list-style: none; }
+.uso__linha {
+  align-items: flex-start;
+  padding-block: var(--o-space-5);
+  gap: var(--o-space-5);
+}
+.uso__icone { width: 38px; height: 38px; }
+.uso__titulo {
+  font-size: var(--o-texto-apoio);
+  font-weight: var(--o-weight-semibold);
+  color: var(--o-text-primary);
+}
+.uso__linha .residente__seta { align-self: center; }
+@media (hover: hover) and (pointer: fine) {
+  .uso__linha--ligacao:hover .uso__titulo {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+}
+.uso__direita {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--o-space-1);
+  flex: none;
+  text-align: right;
+}
+.uso__direita .o-badge { white-space: nowrap; }
+.uso__hora {
+  font-size: var(--o-texto-apoio);
+  font-weight: var(--o-weight-semibold);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+/* Num painel estreito o lado direito desce para baixo do texto, como no
+   Painel. */
+@container (max-width: 520px) {
+  .uso__linha { flex-wrap: wrap; row-gap: var(--o-space-3); }
+  .uso__linha .residente__texto { flex: 1 1 calc(100% - 38px - 16px - 2 * var(--o-space-5)); }
+  .uso__direita {
+    order: 3;
+    flex-direction: row;
+    align-items: center;
+    gap: var(--o-space-4);
+    margin-left: calc(38px + var(--o-space-5));
+  }
+}
+
+/* --- A folha que fecha espaços --------------------------------------------- */
+
+/* As pílulas com o "Marcar todos" por baixo, encostado à esquerda, e o motivo
+   com as propostas por cima do campo. */
+.fecho__espacos,
+.fecho__motivo { gap: var(--o-space-4); }
+.fecho__todos { align-self: flex-start; }
+
+/* --- Os meses de consumos -------------------------------------------------- */
+
+/* O mês escolhido na lista: o ícone em acento e o nome em acento, que é como a
+   app marca uma escolha. Sem fundo, que a linha não tem margem por dentro e o
+   fundo colava ao texto. */
+.uso__mes[data-escolhido] .residente__icone { background: var(--o-accent); color: var(--o-white); }
+.uso__mes[data-escolhido] .uso__titulo { color: var(--o-accent-text); }
+/* O acerto, por baixo da lista: escolher um mês leva até ele, sem ficar por
+   baixo da barra do topo. */
+.uso__acerto { scroll-margin-top: calc(var(--altura-da-barra, 0px) + var(--o-space-6)); }

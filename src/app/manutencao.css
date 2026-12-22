@@ -1,0 +1,64 @@
+/* ---------------------------------------------------------------------------
+   MANUTENÇÃO  ·  a ficha de uma ocorrência do lado da gestão
+   ----------------------------------------------------------------------------
+   A lista usa as peças das outras listas da gestão, e a ficha as da ficha do
+   residente (`.ficha__estado`, `.ficha__texto`, `.ficha__fotos`). Fica aqui só
+   o que é da gestão: o bloco onde se muda o estado e se responde. Caderno
+   `docs/cadernos/2026-10-12-manutencao.md`.
+   ------------------------------------------------------------------------ */
+
+/* O cartão da lista alinha o azulejo e a etiqueta pela primeira linha do texto
+   (regra 5): o assunto e a linha de baixo chegam a quatro linhas num
+   telemóvel, e um ícone ao meio ficava a flutuar entre elas. A seta continua
+   ao meio, como nas outras listas: não é de linha nenhuma, é do cartão. */
+.manutencao__cartao { align-items: flex-start; }
+.manutencao__cartao > .residente__seta { align-self: center; }
+
+/* O que a gestão faz vem depois do que o residente escreveu, separado por um
+   filete: são duas vozes, e a de baixo é a de quem está a ler. */
+.manutencao__resposta {
+  margin: 0;
+  padding-top: var(--o-space-6);
+  border-top: 1px solid var(--o-border-subtle);
+}
+.manutencao__resposta > * { margin: 0; }
+.manutencao__resposta .o-field { gap: var(--o-space-3); }
+.manutencao__resposta .seletor { align-self: flex-start; }
+
+.manutencao__quem-respondeu { color: var(--o-text-secondary); }
+
+/* Os custos da ocorrência (caderno `2026-10-12-despesas.md`): o que foi, a
+   ligar à despesa, o dia e quem paga quando não é o senhorio, e o valor
+   encostado à direita; o total por baixo quando há mais do que um. Separados
+   da resposta por um filete, como a resposta do texto. */
+.manutencao__custos {
+  margin: 0;
+  padding-top: var(--o-space-6);
+  border-top: 1px solid var(--o-border-subtle);
+}
+.manutencao__custos > * { margin: 0; }
+.manutencao__lista-de-custos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--o-space-3);
+  padding: 0;
+  list-style: none;
+  font-size: var(--o-texto-apoio);
+}
+.manutencao__lista-de-custos li {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--o-space-2) var(--o-space-3);
+}
+.manutencao__custo {
+  margin-left: auto;
+  font-weight: var(--o-weight-semibold);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.manutencao__total {
+  padding-top: var(--o-space-3);
+  border-top: 1px solid var(--o-border-subtle);
+  font-weight: var(--o-weight-semibold);
+}

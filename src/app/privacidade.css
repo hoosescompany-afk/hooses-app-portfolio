@@ -1,0 +1,44 @@
+/* ---------------------------------------------------------------------------
+   A POLÍTICA DE PRIVACIDADE  ·  /privacidade
+   ----------------------------------------------------------------------------
+   Usa a barra e a coluna da página do regulamento (`regulamento.css`), a outra
+   página de quem não tem conta. Aqui só o que é de um texto para ler: o título
+   com a data por baixo, as secções afastadas umas das outras e as listas com
+   marca, que o `base.css` tira a todas.
+   ------------------------------------------------------------------------ */
+
+.regulamento__marca-ligacao { grid-area: marca; display: inline-flex; }
+.regulamento__marca-ligacao .regulamento__marca { grid-area: auto; }
+
+.politica { gap: var(--o-space-8); }
+.politica__cabeca {
+  display: flex;
+  flex-direction: column;
+  gap: var(--o-space-2);
+}
+.politica__data {
+  font-size: var(--o-texto-apoio);
+  color: var(--o-text-secondary);
+}
+.politica__seccao {
+  display: flex;
+  flex-direction: column;
+  gap: var(--o-space-3);
+}
+/* Os parágrafos e as listas são conteúdo, e seguem o texto de apoio como os
+   das outras páginas: 14 no computador, 13 no telemóvel. Até 27 de outubro de
+   2026 ficavam nos 14 também no telemóvel, ao lado da data, que já descia. */
+.politica .o-body-sm { font-size: var(--o-texto-apoio); }
+.politica__lista {
+  display: flex;
+  flex-direction: column;
+  gap: var(--o-space-3);
+  padding-left: var(--o-space-6);
+  list-style: disc;
+  font-size: var(--o-texto-apoio);
+  line-height: var(--o-leading-normal);
+}
+.politica__lista::marker,
+.politica__lista li::marker { color: var(--o-text-tertiary); }
+.politica a { color: var(--o-accent); }
+

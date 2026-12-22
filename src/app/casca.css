@@ -1,0 +1,3575 @@
+/* A casca da app. Usa só tokens da biblioteca: nenhum valor cru.
+   Quando os componentes de components.css forem adotados, estas regras encolhem. */
+.app {
+  /* A altura da barra de topo vive aqui e não em dois sítios: a gaveta alinha
+     o seu fio por ela, e dois números iguais escritos em separado separam-se
+     ao primeiro ajuste. É medida da casca, não é token da biblioteca. */
+  --altura-da-barra: 88px;
+  /* A goteira da barra também, pela mesma razão: o campo de pesquisa abre por
+     cima da barra e tem de começar e acabar onde ela começa e acaba. */
+  --gutter-da-barra: var(--o-space-8);
+  /* E o logótipo também: é o mesmo visto em dois sítios, e a gaveta abre por
+     cima da barra — dois tamanhos para a mesma marca notam-se logo. */
+  --altura-do-logotipo: 32px;
+  min-height: 100vh; display: flex; flex-direction: column;
+}
+
+/* Barra de largura total, encostada ao topo e sem raio: deixou de ser uma
+   pílula flutuante. Só o filete de baixo a separa do conteúdo, e o vidro
+   mantém-se para a atmosfera continuar a ler-se por trás. */
+.topo {
+  position: sticky; top: 0; z-index: var(--o-z-sticky);
+  display: flex; align-items: center; gap: var(--o-space-7);
+  height: var(--altura-da-barra); padding: 0 var(--gutter-da-barra);
+  margin: 0;
+  /* Branco opaco, e não vidro. A barra é fixa e a atmosfera desliza-lhe por
+     baixo: com 58 % de branco e desfoque, o tom da barra mudava conforme o que
+     ia passando, e a marca mudava de fundo ao rolar a página. Opaca, é uma
+     coisa só, sempre igual.
+     Sem `backdrop-filter`, que num fundo opaco não faz nada e ainda custa uma
+     camada de composição a cada quadro — e esta é a camada que está por cima
+     de tudo o que rola. O brilho interior também sai: era o rebordo do vidro a
+     apanhar luz, e já não há vidro. Fica o filete de baixo, que é o que a
+     separa do conteúdo. */
+  background: var(--o-white);
+  border: 0; border-bottom: 1px solid var(--o-border-strong);
+  border-radius: 0;
+  box-shadow: var(--o-shadow-xs);
+}
+/* A marca na gaveta, à medida da marca na barra. */
+.gaveta__logo { height: var(--altura-do-logotipo); width: auto; }
+
+.topo__logo { display: flex; align-items: center; flex: none; padding: 14px 12px; }
+.topo__logo img { height: var(--altura-do-logotipo); width: auto; }
+.topo__nome { margin-left: var(--o-space-5); }
+/* Os destinos vivem todos na gaveta, em qualquer tamanho de ecrã. A barra fica
+   com a marca à esquerda e as ações à direita, e deixa de ter de encolher
+   separadores em ecrãs médios. */
+/* Sem vão entre os botões, e de propósito. Um botão de ícone mede 38 e o
+   ícone mede 20: já traz 9 px de ar de cada lado, por dentro. Um vão de 8 por
+   cima disso punha os dois desenhos a 26 px um do outro — mais do que a
+   largura de um deles — e a lupa e o sino liam-se como duas coisas soltas em
+   vez de um par de ferramentas da barra. A zero ficam a 18, que continua a ser
+   quase um ícone de ar, e os dois alvos de 38 passam a encostar: num telemóvel
+   deixa de haver uma faixa morta de 8 px entre dois sítios onde se toca. */
+.topo__acoes { display: flex; align-items: center; gap: 0; flex: none; margin-left: auto; }
+/* O avatar não é uma ação como as outras: é quem está a ver. Fica mais
+   afastado para se ler como coisa à parte, e não como o terceiro botão de
+   uma fila de três iguais. Os 20 px são os mesmos de antes — eram 12 de margem
+   mais 8 de vão —, e agora que o vão desapareceu a margem carrega-os sozinha.
+   O afastamento não mudou; o que mudou foi o contraste com o que tem à
+   esquerda, que passou de 8 contra 20 para 0 contra 20. */
+.topo__acoes > .topo__conta { margin-left: var(--o-space-7); }
+/* O sinal do sino. Acento e não vermelho: o vermelho da casa é estado funcional
+   e diz "corre mal", e um aviso da casa ou uma resposta da gestão não são uma
+   avaria. A cor não vai sozinha — o número é o rótulo.
+   O aro branco é da cor da barra e serve para separar a bolha do traço do sino
+   que passa por baixo dela; sem ele, os dois desenhos misturam-se. */
+.topo__acoes .o-btn--icon { position: relative; }
+.topo__sinal {
+  position: absolute;
+  top: 1px; right: 1px;
+  display: grid; place-items: center;
+  min-width: 17px; height: 17px;
+  padding: 0 4px;
+  border-radius: var(--o-radius-full);
+  background: var(--o-accent);
+  color: var(--o-accent-on);
+  font-size: var(--o-text-2xs);
+  font-weight: var(--o-weight-semibold);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  box-shadow: 0 0 0 2px var(--o-white);
+}
+/* Com a pesquisa aberta, os botões debaixo dela deixam de existir.
+   Não basta o campo tapá-los: o aro de tinta do avatar é uma sombra de 1 px
+   POR FORA da caixa dele, e essa sombra assoma um pixel para lá do bordo do
+   campo — vê-se uma lasca de círculo encostada ao X. E, tapados ou não,
+   continuavam alcançáveis pelo teclado: quem saísse do campo com Tab ia parar
+   a botões que não estão à vista. O `visibility` resolve as duas coisas de uma
+   vez, e guarda o lugar que o campo usa para se ancorar.
+   A mudança espera pelo fim da varredura: sem essa espera, os botões
+   desapareciam num instante e o lado direito da barra ficava vazio antes de o
+   campo lá chegar. A voltar, aparecem já. */
+.topo__acoes { transition: visibility 0s; }
+.topo.is-a-pesquisar .topo__acoes {
+  visibility: hidden;
+  transition: visibility 0s linear var(--o-dur-menu);
+}
+
+/* ---------------------------------------------------------------------------
+   PESQUISA NA BARRA
+   ----------------------------------------------------------------------------
+   O campo é o `.o-input-group` da biblioteca, com a lupa à cabeça e o fecho na
+   cauda. O que a casca acrescenta é onde ele aparece e como.
+
+   Abre a partir da direita, que é de onde a lupa está: o campo não nasce do
+   nada nem cresce do centro, vê-se de onde saiu. Quem o faz é o `clip-path` e
+   não a largura — animar largura obriga a refazer traçado e desenho a cada
+   quadro, e um campo a esticar arrasta o texto que tem lá dentro com ele.
+
+   Por cima da barra e não no vão dela: numa barra de 375 px sobram 18 px entre
+   a marca e as ações, e um campo de 18 px não é campo. No desktop pára nos
+   520, que chegam para o que se procura numa casa e evitam um campo do tamanho
+   do ecrã.
+
+   Fechado fica em `display: none`, o que o tira do foco e do leitor de ecrã; o
+   `allow-discrete` segura esse display durante a saída e o `@starting-style` dá
+   o estado de partida da entrada. Entrada a 180 ms, saída a 140: quem fecha já
+   decidiu.
+
+   Em movimento reduzido, o motion.css corta a lista de propriedades que
+   transicionam e o `clip-path` fica de fora: o campo passa a aparecer já
+   aberto, com a opacidade a fazer a ligação em 120 ms. É o que se quer — menos
+   movimento, não nenhum.
+   ------------------------------------------------------------------------ */
+.topo__pesquisa {
+  position: absolute;
+  top: 50%;
+  left: var(--gutter-da-barra);
+  right: var(--gutter-da-barra);
+  max-width: 520px;
+  margin-left: auto;
+  /* O `.o-input-group` nasce com `width: 100%`. Num elemento absoluto que já
+     tem `left` e `right`, isso sobredetermina o sistema, e a regra de CSS
+     manda resolver a conta pela margem: saiu −24 px e o campo assentava fora
+     da goteira, doze pixeis para lá do bordo do ecrã de cada lado. A largura
+     vem das duas ancoragens. */
+  width: auto;
+  transform: translateY(-50%);
+  /* Opaco: por baixo ficam a marca e os três botões, e um vidro a 58 % deixava
+     os ícones a espreitar por trás do campo. Mesma forma do campo que leva
+     dentro, para não se ver uma segunda borda a assomar por fora da primeira. */
+  background: var(--o-white);
+  border-radius: var(--o-shape-control);
+  /* Quatro pixéis de respiro para o aro de foco do campo caber dentro do
+     corte: o `clip-path` recorta pela caixa, e sem esta folga cortava os três
+     pixéis do aro justamente a quem anda de teclado. */
+  padding: 4px;
+  display: none;
+  opacity: 0;
+  clip-path: inset(0 0 0 100%);
+  transition: clip-path var(--o-dur-exit) var(--o-ease-out),
+              opacity var(--o-dur-exit) var(--o-ease-out),
+              display var(--o-dur-exit) allow-discrete;
+}
+.topo.is-a-pesquisar .topo__pesquisa {
+  display: flex;
+  opacity: 1;
+  clip-path: inset(0 0 0 0);
+  transition-duration: var(--o-dur-menu);
+}
+@starting-style {
+  .topo.is-a-pesquisar .topo__pesquisa { opacity: 0; clip-path: inset(0 0 0 100%); }
+}
+
+/* O campo assenta no lilás institucional, e não no vidro da biblioteca.
+   É o mesmo problema que o botão secundário teve, e por isso a mesma resposta,
+   que já está registada no README da biblioteca: o vidro é 34 % de branco com
+   desfoque por trás, o que se lê sobre a atmosfera, que tem cor, e não se lê
+   sobre o branco chapado da barra — branco sobre branco é branco. O campo
+   desaparecia e ficavam três ícones a flutuar.
+   O `--o-atm-blush` é opaco, distingue-se por matiz e não só por claridade, e é
+   o mesmo lilás das etiquetas do Início. Sem aro: a cor já desenha a forma toda,
+   e um fio por cima de um fundo cheio só lhe suja o bordo.
+   O desfoque sai. Sobre fundo opaco não faz nada, custa uma camada de
+   composição — ainda por cima na barra, que está por cima de tudo o que rola —
+   e apanhava o filete de baixo da barra para o espalhar pelo bordo do campo,
+   que era a orla estranha que se via. */
+.topo__pesquisa .o-input {
+  background: var(--o-atm-blush);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border-color: transparent;
+}
+/* Ao escrever, abre para branco: acende em vez de escurecer, tal e qual o
+   botão secundário. O aro de acento e o anel de foco vêm da biblioteca. */
+.topo__pesquisa .o-input:focus { background: var(--o-white); }
+/* Sobre o lilás, o terciário é pouco: a lupa é o rótulo do campo e o texto de
+   sugestão é o que diz o que ali se escreve. Ambos sobem um degrau. */
+.topo__pesquisa .o-input-group__lead { color: var(--o-text-secondary); }
+.topo__pesquisa .o-input::placeholder { color: var(--o-text-secondary); }
+/* O X que o Chrome põe sozinho num `type="search"` sai: o campo já tem o seu
+   botão de limpar, e dois desenhos para o mesmo gesto lado a lado fazem duvidar
+   se fazem o mesmo. */
+.topo__pesquisa .o-input::-webkit-search-cancel-button { display: none; }
+/* A cauda recua da borda. A biblioteca encosta-a a 6 px, que é a medida de
+   um campo dentro de um formulário; aqui o campo é uma pílula solta no meio
+   da barra e o botão ficava a raspar no bordo. Doze deixam-no pousado.
+   O texto não precisa de mais recuo: a biblioteca reserva-lhe 42 px com um
+   botão e 76 com dois, e o botão passa a acabar aos 40 e aos 70. */
+.topo__pesquisa .o-input-group__trail { right: var(--o-space-5); }
+
+/* O lixo entra quando passa a haver o que deitar fora.
+   Aparecer do nada é que se lia partido; isto é um sinal pequeno e muito
+   repetido, por isso vai ao mínimo perceptível: opacidade e um centésimo de
+   escala, 140 ms, e nada mais. A saída não se anima — quando se limpa, o que
+   interessa é o campo vazio, não a despedida do botão. */
+.topo__limpar {
+  opacity: 1;
+  transform: none;
+  transition: opacity var(--o-dur-tooltip) var(--o-ease-out),
+              transform var(--o-dur-tooltip) var(--o-ease-out);
+}
+@starting-style {
+  .topo__limpar { opacity: 0; transform: scale(0.9); }
+}
+
+/* O respiro por cima do título é maior do que o vão entre blocos: a barra é
+   vidro e o título é a primeira coisa a ler-se, e 24 px deixavam-nos colados. */
+.conteudo {
+  /* O ar em baixo é maior do que o de cima, e de propósito: em cima há a barra
+     a fechar a página, em baixo não há nada — o último cartão acabava a raspar
+     no fim do scroll. E soma-se-lhe a área segura do dispositivo: o index.html
+     pede `viewport-fit=cover`, o que quer dizer que a página passa por baixo da
+     barra de gestos do telemóvel. */
+  /* A goteira sai por variável porque há quem a tenha de anular: uma fila que
+     rola na horizontal corre de margem a margem do ecrã, e para isso precisa de
+     saber quanto é que há para devolver. Escrito à mão, dá quatro píxeis de
+     rolagem lateral na página no dia em que um dos dois valores muda. */
+  --o-goteira: var(--o-space-11);
+  padding: var(--o-space-10) var(--o-goteira)
+           calc(var(--o-space-12) + env(safe-area-inset-bottom, 0px));
+  display: flex; flex-direction: column; gap: var(--o-space-8);
+}
+/* O título e a ação lado a lado enquanto couberem; quando não couberem, a ação
+   parte para a linha de baixo em vez de sair pela borda. No telemóvel ocupa a
+   largura toda, que é a mesma regra do botão no fim de uma lista. */
+.pagina__cabecalho {
+  display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between;
+  gap: var(--o-space-6) var(--o-space-8);
+}
+@media (max-width: 560px) {
+  .pagina__cabecalho .o-btn { width: 100%; }
+}
+.titulo { font-size: var(--o-text-3xl); font-weight: var(--o-weight-bold); letter-spacing: var(--o-tracking-tight); line-height: var(--o-leading-tight); margin: 0; }
+/* O subtítulo é apoio, e não título: sete dos oito sítios onde aparece são texto
+   corrido dentro de um cartão, e o oitavo é a linha debaixo do título de página,
+   que é o mesmo registo. Escrevia 14 fixo e no telemóvel ficava maior do que o
+   texto ao lado. */
+.subtitulo { font-size: var(--o-texto-apoio); color: var(--o-text-secondary); }
+
+.cartao {
+  background: var(--o-glass-bg); backdrop-filter: blur(var(--o-glass-blur)) saturate(var(--o-glass-saturate));
+  -webkit-backdrop-filter: blur(var(--o-glass-blur)) saturate(var(--o-glass-saturate));
+  border: 1px solid var(--o-glass-border); border-radius: var(--o-shape-card);
+  box-shadow: var(--o-shadow-md), var(--o-glass-highlight), var(--o-glass-rim);
+  padding: var(--o-space-8); display: flex; flex-direction: column; gap: var(--o-space-6);
+}
+
+/* ---------------------------------------------------------------------------
+   GAVETA lateral, em todos os tamanhos
+   ----------------------------------------------------------------------------
+   Fechada fica em `display: none`, o que a tira do foco e do leitor de ecrã.
+   O `allow-discrete` segura esse `display` durante a saída, e o
+   `@starting-style` dá o estado de partida da entrada — sem ele o painel
+   apareceria já no sítio, porque antes disso não estava renderizado.
+
+   Entrada a 420 ms com a curva de gaveta; saída a 140 ms com ease-out. A saída
+   é mais rápida de propósito: quem fecha já decidiu, e esperar pela animação
+   de saída é o que faz uma interface parecer lenta.
+   ------------------------------------------------------------------------ */
+.gaveta {
+  position: fixed; inset: 0; z-index: var(--o-z-drawer);
+  display: none;
+  transition: display var(--o-dur-exit) allow-discrete;
+}
+.gaveta.is-open { display: block; transition-duration: var(--o-dur-drawer); }
+
+.gaveta__veu {
+  position: absolute; inset: 0; width: 100%;
+  background: var(--o-overlay);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+  border: 0;
+  opacity: 0;
+  transition: opacity var(--o-dur-exit) var(--o-ease-out);
+}
+.gaveta.is-open .gaveta__veu { opacity: 1; transition-duration: var(--o-dur-drawer); }
+
+.gaveta__painel {
+  position: absolute; left: 0; top: 0; bottom: 0; width: 312px; box-sizing: border-box;
+  transform: translateX(-100%);
+  transition: transform var(--o-dur-exit) var(--o-ease-out);
+  /* Sem respiro em cima: o cabeçalho da gaveta ocupa a altura da barra a
+     partir do zero, e é assim que o logótipo e o X ficam à mesma altura dos
+     da barra que está por trás. */
+  padding: 0 var(--o-space-6) var(--o-space-8); display: flex; flex-direction: column; gap: var(--o-space-7);
+  background:
+    radial-gradient(130% 90% at 88% 104%, rgba(239, 227, 200, 0.95) 0%, transparent 62%),
+    radial-gradient(90% 60% at 8% 0%, rgba(221, 217, 244, 0.92) 0%, transparent 58%),
+    linear-gradient(170deg, rgba(255, 255, 255, 0.94) 0%, rgba(249, 249, 253, 0.9) 52%, rgba(245, 238, 225, 0.92) 100%);
+  backdrop-filter: blur(var(--o-glass-blur)) saturate(var(--o-glass-saturate));
+  -webkit-backdrop-filter: blur(var(--o-glass-blur)) saturate(var(--o-glass-saturate));
+  border-right: 1px solid var(--o-glass-border);
+  box-shadow: 0 24px 60px -18px rgba(19, 16, 50, 0.34);
+}
+.gaveta.is-open .gaveta__painel {
+  transform: none;
+  transition: transform var(--o-dur-drawer) var(--o-ease-drawer);
+}
+/* Estados de partida da entrada. Sem isto o painel já estaria no sítio no
+   primeiro quadro renderizado, e não haveria de onde animar. */
+@starting-style {
+  .gaveta.is-open .gaveta__veu { opacity: 0; }
+  .gaveta.is-open .gaveta__painel { transform: translateX(-100%); }
+  .gaveta.is-open .gaveta__item { opacity: 0; transform: translateX(-12px); }
+}
+
+/* A marca alinha com os destinos e não com o bordo do painel: os 14 px são os
+   mesmos que o `.gaveta__item` usa, por isso o logótipo nasce na vertical do
+   primeiro ícone. E leva um fio por baixo, como o rodapé tem por cima: são as
+   duas pontas da gaveta, e a mesma linha arruma-as da mesma maneira. */
+.gaveta__topo {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: var(--o-space-5);
+  /* A mesma altura da barra, a começar no mesmo zero: assim o fio cai onde a
+     barra acaba e o logótipo e o X centram-se à mesma altura dos da barra que
+     está por trás. A gaveta abre por cima da página, e ter ali duas linhas
+     horizontais a dois níveis diferentes lia-se um degrau.
+     A borda vai por dentro, que o `box-sizing` é `border-box` em tudo. */
+  height: var(--altura-da-barra);
+  padding: 0 14px;
+  /* O `--o-border-subtle` são 6 % de tinta e sobre o vidro da gaveta quase não
+     se viam. O `--o-border-strong` são 18 %, o mesmo fio que separa o tempo da
+     pergunta no Início — que é onde se provou que se lê. */
+  border-bottom: 1px solid var(--o-border-strong);
+}
+/* O X desenha sempre o mesmo círculo, esteja onde estiver. A biblioteca lava o
+   botão de ícone a branco a 34 %, e um lavado de branco só se vê sobre fundo
+   com cor: sobre o vidro quase branco da gaveta, ou sobre o cabeçalho claro de
+   uma folha, branco sobre branco é branco e não acontece nada. O lavado passa
+   a ser de tinta, que se lê sobre claro e sobre a faixa tinta da folha de
+   marcar — o mesmo gesto dá o mesmo sinal em toda a app. */
+@media (hover: hover) and (pointer: fine) {
+  .gaveta__topo .o-btn--icon:hover:not([disabled]),
+  .folha__fechar:hover:not([disabled]) { background: var(--o-surface-active); }
+}
+.gaveta__destinos { display: flex; flex-direction: column; gap: 2px; }
+.gaveta__item {
+  display: flex; align-items: center; gap: var(--o-space-6); height: 48px; padding: 0 14px;
+  border-radius: var(--o-radius-md); font-size: var(--o-text-lg); font-weight: var(--o-weight-semibold);
+  color: var(--o-text-primary); text-decoration: none;
+  opacity: 1;
+  transform: none;
+  transition: opacity var(--o-dur-menu) var(--o-ease-out),
+              transform var(--o-dur-menu) var(--o-ease-out),
+              background-color var(--o-dur-hover) ease,
+              color var(--o-dur-hover) ease;
+}
+/* Cascata de 45 ms, só à entrada: o atraso vive no estado aberto, por isso ao
+   fechar os itens saem todos juntos e depressa. Decorativo, nunca bloqueia o
+   clique — o item já está lá e já responde. */
+.gaveta.is-open .gaveta__item:nth-child(1) { transition-delay: 60ms; }
+.gaveta.is-open .gaveta__item:nth-child(2) { transition-delay: calc(60ms + var(--o-stagger)); }
+.gaveta.is-open .gaveta__item:nth-child(3) { transition-delay: calc(60ms + var(--o-stagger) * 2); }
+.gaveta.is-open .gaveta__item:nth-child(4) { transition-delay: calc(60ms + var(--o-stagger) * 3); }
+.gaveta.is-open .gaveta__item:nth-child(5) { transition-delay: calc(60ms + var(--o-stagger) * 4); }
+.gaveta.is-open .gaveta__item:nth-child(6) { transition-delay: calc(60ms + var(--o-stagger) * 5); }
+.gaveta.is-open .gaveta__item:nth-child(n + 7) { transition-delay: calc(60ms + var(--o-stagger) * 6); }
+/* Pressão, como em tudo o que se carrega. */
+.gaveta__item:active { transform: scale(0.98); }
+.gaveta__item:hover { text-decoration: none; background: var(--o-surface-hover); }
+
+/* Reduzido não é zero: o escurecimento continua a esbater-se, porque ajuda a
+   perceber que há uma camada por cima. Sai o deslocamento e sai a cascata, que
+   com o atraso a contar faria os destinos aparecerem a conta-gotas. */
+@media (prefers-reduced-motion: reduce) {
+  .gaveta__painel { transform: none; }
+  .gaveta.is-open .gaveta__item { transition-delay: 0ms !important; }
+  @starting-style {
+    .gaveta.is-open .gaveta__painel { transform: none; }
+    .gaveta.is-open .gaveta__item { transform: none; }
+  }
+}
+.gaveta__item[aria-current="page"] { background: var(--o-accent-soft); color: var(--o-accent-text); }
+
+/* Portáteis pequenos: a goteira de 48 px rouba largura a quem já tem pouca. */
+@media (max-width: 1100px) {
+  .app { --gutter-da-barra: var(--o-space-7); }
+  .topo { gap: var(--o-space-5); }
+  .conteudo { --o-goteira: var(--o-space-7); }
+}
+
+@media (max-width: 860px) {
+  /* A barra cresce com a marca: 26 px de logótipo em 64 de barra davam a
+     mesma proporção que 28 em 69, e arredonda-se para 72, que deixa o
+     logótipo respirar sem a barra passar a cabeçalho. */
+  .app {
+    --altura-da-barra: 72px;
+    --gutter-da-barra: var(--o-space-5);
+    --altura-do-logotipo: 28px;
+  }
+  .topo { gap: var(--o-space-3); }
+  .topo__logo { padding: 0 var(--o-space-3); }
+  /* Também aqui o título leva mais ar por cima do que aos lados: a barra de
+     vidro fica logo acima dele. */
+  .conteudo {
+    --o-goteira: var(--o-space-6);
+    padding: var(--o-space-9) var(--o-goteira)
+             calc(var(--o-space-12) + env(safe-area-inset-bottom, 0px));
+    gap: var(--o-space-7);
+  }
+  .gaveta__painel { width: min(312px, calc(100vw - 48px)); }
+}
+
+/* ---------------------------------------------------------------------------
+   ARRANQUE  ·  entrar e criar conta
+   O único ecrã centrado da app. Tudo o que é componente vem de components.css;
+   aqui fica só o que é disposição, e só com tokens.
+   ------------------------------------------------------------------------ */
+.arranque {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: var(--o-space-8) var(--o-space-6);
+}
+/* O palco é o painel e as figuras que espreitam por trás dele: a largura que
+   era do painel passou a ser do palco, e o painel enche-o. */
+.arranque__palco { position: relative; width: min(452px, 100%); }
+.arranque__painel { width: 100%; }
+/* As duas marionetas do "Entrar" e do "Criar conta": a Marta à esquerda e o
+   Mário, com a chave, à direita. Cada imagem vem cortada a direito pela
+   aresta do painel, com os dedos a passar uns pixels para cima dele: por isso
+   ficam à frente do painel, e encostadas ao fundo, como quem está de pé atrás
+   dele, à altura do botão. As duas à mesma escala (o Mário é mais alto). Entram depois do painel, na cascata de 45 ms. Abaixo dos
+   980 px não há margem para elas, e não vão. */
+.arranque__figura {
+  display: none;
+  position: absolute;
+  z-index: 1;
+  bottom: 2px;
+  height: auto;
+  pointer-events: none;
+  user-select: none;
+  transition: opacity var(--o-dur-sheet) var(--o-ease-out) 90ms, transform var(--o-dur-sheet) var(--o-ease-out) 90ms;
+}
+.arranque__figura--esquerda { right: calc(100% - 14px); width: 152px; }
+.arranque__figura--direita { left: calc(100% - 22px); width: 236px; transition-delay: 135ms; }
+@starting-style {
+  .arranque__figura--esquerda { opacity: 0; transform: translateX(12px); }
+  .arranque__figura--direita { opacity: 0; transform: translateX(-12px); }
+}
+@media (min-width: 980px) { .arranque__figura { display: block; } }
+@media (prefers-reduced-motion: reduce) { .arranque__figura { transition: none; } }
+.arranque__corpo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--o-space-7);
+  /* O vão que já dá, para uma nota lá dentro não somar o seu por cima (ver
+     `.nota`, mais abaixo). */
+  --o-vao-do-pai: var(--o-space-7);
+  padding: var(--o-space-11) var(--o-space-8) var(--o-space-8);
+  /* Ver .arranque__marca--animado: o GIF traz respiro próprio. */
+}
+.arranque__cabecalho {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--o-space-3);
+  text-align: center;
+}
+.arranque__marca { height: 34px; width: auto; margin-bottom: var(--o-space-9); }
+/* O destaque por baixo do subtítulo ("30 dias de utilização gratuita"): a
+   caixa alta da marca, a 11 px, em madeira e a negrito, a pedido do Bruno a 13
+   de outubro de 2026. A madeira marca o foco; o texto quente é sempre o w500. */
+.arranque__destaque {
+  margin-top: var(--o-space-2);
+  color: var(--o-highlight-text);
+  font-weight: var(--o-weight-bold);
+}
+
+/* O logótipo animado vem no quadro 16:9 do desenho (960 × 540) e a marca em
+   repouso ocupa 487 × 192 ao centro, ou seja 35,6 % da altura. A 96 px de
+   caixa, essa marca fica com os mesmos 34 px do SVG parado. Os cerca de 31 px
+   transparentes acima e abaixo já são respiro, por isso o que se acrescenta à
+   volta é menor — senão o logótipo afastava-se do resto. */
+.arranque__marca--animado { height: 96px; margin-bottom: var(--o-space-3); }
+.arranque__corpo:has(.arranque__marca--animado) { padding-top: var(--o-space-7); }
+.arranque__forma { display: flex; flex-direction: column; gap: var(--o-space-6); }
+
+/* "ou", com um fio de cada lado */
+.arranque__ou {
+  display: flex;
+  align-items: center;
+  gap: var(--o-space-5);
+  text-transform: lowercase;
+}
+.arranque__ou::before,
+.arranque__ou::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--o-border-subtle);
+}
+
+/* Escolha do perfil: dois alvos grandes, um só estado por item. */
+.arranque__papeis {
+  display: flex;
+  flex-direction: column;
+  gap: var(--o-space-4);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.arranque__papeis > .o-field__label { margin-bottom: var(--o-space-2); padding: 0; }
+.arranque__papel {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--o-space-5);
+  padding: var(--o-space-5) var(--o-space-6);
+  border: 1px solid var(--o-border);
+  border-radius: var(--o-radius-md);
+  background: var(--o-glass-bg-soft);
+  color: var(--o-text-secondary);
+  cursor: pointer;
+  transition:
+    background-color var(--o-dur-hover) ease,
+    border-color var(--o-dur-hover) ease,
+    color var(--o-dur-hover) ease,
+    transform var(--o-dur-press) var(--o-ease-out);
+}
+.arranque__papel:hover { border-color: var(--o-border-strong); }
+.arranque__papel:active { transform: scale(0.99); }
+.arranque__papel:focus-within { outline: 2px solid var(--o-focus-ring); outline-offset: 2px; }
+/* Escolhido: lavagem de índigo, aro e cor do texto. Três sinais, como nas
+   pílulas dos separadores. */
+.arranque__papel.is-selected {
+  background: var(--o-accent-soft);
+  border-color: var(--o-accent-border);
+  color: var(--o-accent-text);
+}
+.arranque__papel .o-icon { flex: none; margin-top: 2px; }
+.arranque__papel-texto { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.arranque__papel-nome { font-weight: var(--o-weight-medium); color: var(--o-text-primary); }
+.arranque__papel.is-selected .arranque__papel-nome { color: var(--o-accent-text); }
+
+.arranque__rodape {
+  padding: var(--o-space-6) var(--o-space-8);
+  border-top: 1px solid var(--o-border-subtle);
+  background: var(--o-glass-bg-soft);
+  /* O rodapé do arranque escrevia 13 fixo: no computador ficava um degrau
+     abaixo de tudo o resto, em vez de acompanhar. */
+  font-size: var(--o-texto-apoio);
+  text-align: center;
+}
+
+/* ---------------------------------------------------------------------------
+   CONTA  ·  cabeçalho do menu do utilizador e rodapé da gaveta
+   ------------------------------------------------------------------------ */
+.conta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--o-space-2);
+  padding: var(--o-space-5);
+  min-width: 0;
+}
+.conta__nome { font-size: var(--o-text-md); font-weight: var(--o-weight-semibold); }
+/* Nome e onde vive, em duas alturas, para se escolher o perfil sem adivinhar. */
+.conta__perfil { display: flex; flex-direction: column; gap: 1px; min-width: 0; text-align: left; }
+/* Com a lista de perfis o menu passa a poder ser mais alto do que o ecrã. */
+.conta-ancora .o-menu { max-height: min(78vh, 560px); overflow-y: auto; }
+/* Os rótulos destes dois painéis — "Ver a app como" e "Nos últimos sete
+   dias" — vão no índigo mais escuro da rampa, o i700. A biblioteca dá-lhes
+   o cinzento terciário, que é o de um rótulo que acompanha um valor ao
+   lado; aqui abrem uma secção de um menu e são o único título que ela tem.
+   É o mesmo passo do #2B246B da paleta de categorias, e não o acento: o
+   acento está reservado ao que se escolhe e ao que recebe foco. */
+.conta-ancora .o-menu__label { color: var(--o-violet-700); }
+/* O ícone de uma linha destes painéis ganha azulejo, como o das filas de
+   cartões da app: solto, um traço de 20 px ao lado de duas linhas de texto
+   lê-se como pontuação e não como assunto. A medida é a do `.o-file__icon` da
+   biblioteca, que é o azulejo pequeno da casa.
+   A seta de voltar fica de fora, e de propósito: é um controlo e não um
+   assunto, e um azulejo daria a entender que se entra nela. */
+.painel__azulejo {
+  display: grid; place-items: center; flex: none;
+  width: 34px; height: 34px;
+  border-radius: var(--o-radius-sm);
+  background: var(--o-accent-soft);
+  color: var(--o-accent);
+}
+/* Uma linha entre notificações, a mesma que separa as zonas da gaveta: sem
+   ela, duas linhas de texto de cada uma, empilhadas, lêem-se como um bloco
+   só de quatro linhas. É o `--o-border-strong` dos 18 %, que é o que se vê
+   sobre o vidro do painel. */
+.sino__menu .o-menu__item + .o-menu__item {
+  border-top: 1px solid var(--o-border-strong);
+}
+
+/* Os dois níveis do menu de perfis: as casas, e os residentes de uma delas.
+   Um nível entra pelo lado de onde vem — da direita quando se abre uma casa, da
+   esquerda quando se volta à lista delas. É o que diz que se anda para dentro e
+   para fora de alguma coisa, e não que o menu se trocou sozinho.
+   Mesma mecânica do passo da folha de marcar: a chave muda, o bloco é remontado
+   e o estado de partida aplica-se na inserção. Sem keyframes, que a regra da
+   casa os reserva para ciclos. */
+.conta__nivel {
+  opacity: 1;
+  transform: none;
+  transition: opacity var(--o-dur-menu) var(--o-ease-out),
+              transform var(--o-dur-menu) var(--o-ease-out);
+}
+@starting-style {
+  .conta__nivel { opacity: 0; transform: translateX(10px); }
+  .conta__nivel[data-sentido="tras"] { opacity: 0; transform: translateX(-10px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  @starting-style {
+    .conta__nivel,
+    .conta__nivel[data-sentido="tras"] { transform: none; }
+  }
+}
+/* A seta da casa é o mesmo sinal da seta dos cartões: há mais por dentro. */
+.conta__seta { margin-left: auto; color: var(--o-text-tertiary); flex: none; }
+/* A linha de voltar é o título do nível e o caminho para trás, e por isso
+   distingue-se das escolhas que estão por baixo dela. */
+.conta__voltar { font-weight: var(--o-weight-semibold); }
+
+/* A conta na barra é um botão que leva a cara de quem entrou: sem aro nem
+   fundo do agente do navegador, com o raio do azulejo para o foco o seguir. */
+.topo__conta {
+  display: grid; place-items: center; flex: none;
+  padding: 0; border: 0; background: none;
+  border-radius: var(--o-radius-sm);
+  cursor: pointer;
+}
+.topo__conta:focus-visible { outline: 2px solid var(--o-focus-ring); outline-offset: 2px; }
+
+/* PESSOA · componentes/Pessoa.tsx
+   A cara de uma pessoa com as regras dos outros ícones: o azulejo de acento
+   suave e o traço de acento, nos tamanhos da casa — 48 com raio de 7, como o
+   `.residente__icone` das listas, e 38 e 30 com raio de 5, como o
+   `.painel__azulejo` dos menus. A fotografia, quando existe, enche o azulejo e
+   leva o mesmo raio. */
+.pessoa {
+  display: grid; place-items: center; flex: none;
+  overflow: hidden;
+  background: var(--o-accent-soft);
+  color: var(--o-accent);
+}
+.pessoa--48 { width: 48px; height: 48px; border-radius: var(--o-radius-md); }
+.pessoa--38 { width: 38px; height: 38px; border-radius: var(--o-radius-sm); }
+.pessoa--30 { width: 30px; height: 30px; border-radius: var(--o-radius-sm); }
+.pessoa img { width: 100%; height: 100%; object-fit: cover; }
+
+.gaveta__rodape {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--o-space-4);
+  padding-top: var(--o-space-6);
+  border-top: 1px solid var(--o-border-strong);
+}
+
+/* Âncora do menu da conta, que vive no fim do documento (ver Casca.tsx).
+   Ponto sem dimensão: o painel posiciona-se a partir dele como faria dentro
+   de um .o-dropdown normal. */
+.conta-ancora {
+  position: fixed;
+  width: 0;
+  height: 0;
+  display: block;
+  z-index: var(--o-z-dropdown);
+}
+
+/* ---------------------------------------------------------------------------
+   CARROSSEL  ·  fila que anda de página em página
+   Nenhum cartão fica cortado: a largura de cada um é a fração exata da pista
+   dada por --carrossel-n, por isso cabem sempre N inteiros. O encaixe mantém
+   o arrastar com o dedo, e as setas empurram uma página de cada vez.
+   ------------------------------------------------------------------------ */
+.carrossel { position: relative; --carrossel-n: 1; }
+.carrossel__pista {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: calc(
+    (100% - (var(--carrossel-n) - 1) * var(--o-space-5)) / var(--carrossel-n)
+  );
+  gap: var(--o-space-5);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  padding-bottom: var(--o-space-3);
+}
+.carrossel__pista::-webkit-scrollbar { display: none; }
+.carrossel__pista > * { scroll-snap-align: start; min-width: 0; }
+
+/* Quantos cabem, e não quantos decidimos. O número não é um valor de desenho:
+   é o que mantém o cartão numa faixa constante à medida que a janela cresce.
+   Parava nos quatro, e num ecrã de 2000 px isso dava cartões de 470 — a
+   fotografia do prato virava cartaz e a secção deixava de ser proporcional ao
+   resto da página, onde a coluna mais larga tem 360.
+   Os degraus saem da conta, não do palpite: em cada um, o cartão que ia a
+   crescer chegou aos ~380 e volta aos ~270 ao entrar mais uma coluna.
+     560 px → 258 · 839 → 398 · 840 → 261 · 1239 → 373
+     1240 → 277 · 1639 → 377 · 1640 → 299 · 2039 → 379 · 2040 → 314
+   No telemóvel é um cartão de cada vez, e não dois. Dois cabiam — 166 px cada
+   a 375 — mas a esse tamanho a fotografia do prato deixa de se ver, o título
+   parte-se em três linhas e o texto desce a uma coluna de duas palavras. Um
+   cartão inteiro mostra o que lá está; que a fila se lê como fila diz-no o
+   encaixe e a seta, não ter meio cartão do lado. Aos 560, dois voltam a caber
+   com 258 cada, que é a largura a que o cartão se aguenta. */
+@media (min-width: 560px)  { .carrossel { --carrossel-n: 2; } }
+@media (min-width: 840px)  { .carrossel { --carrossel-n: 3; } }
+@media (min-width: 1240px) { .carrossel { --carrossel-n: 4; } }
+@media (min-width: 1640px) { .carrossel { --carrossel-n: 5; } }
+@media (min-width: 2040px) { .carrossel { --carrossel-n: 6; } }
+@media (min-width: 2440px) { .carrossel { --carrossel-n: 7; } }
+
+/* As setas vivem no cabeçalho, nunca sobre os cartões. */
+.carrossel__setas { display: flex; gap: var(--o-space-3); margin-left: auto; flex: none; }
+/* É um botão e segue a norma dos controlos, como os outros. */
+.carrossel__seta {
+  display: grid; place-items: center;
+  width: 34px; height: 34px;
+  border: 1px solid var(--o-glass-border);
+  border-radius: var(--o-shape-control);
+  background: var(--o-glass-bg);
+  -webkit-backdrop-filter: blur(var(--o-glass-blur)) saturate(var(--o-glass-saturate));
+  backdrop-filter: blur(var(--o-glass-blur)) saturate(var(--o-glass-saturate));
+  box-shadow: var(--o-glass-highlight), var(--o-shadow-xs);
+  color: var(--o-text-primary);
+  cursor: pointer;
+  transition: opacity var(--o-dur-hover) ease, background-color var(--o-dur-hover) ease,
+              transform var(--o-dur-press) var(--o-ease-out);
+}
+.carrossel__seta:hover:not([disabled]) { background: var(--o-glass-bg-strong); }
+.carrossel__seta[disabled] { opacity: 0.3; cursor: default; }
+.carrossel__seta:focus-visible { outline: 2px solid var(--o-focus-ring); outline-offset: 2px; }
+
+/* ---------------------------------------------------------------------------
+   RESIDENTE  ·  blocos das páginas do inquilino
+   Os componentes vêm de components.css; aqui só disposição, e só com tokens.
+   ------------------------------------------------------------------------ */
+.residente__lista { display: flex; flex-direction: column; gap: var(--o-space-4); }
+/* A legenda destes cartões sobe de 12 para 14 px.
+   A `.o-caption` da biblioteca vale 12, e está certa onde nasceu — nota de
+   rodapé, rótulo de eixo, metadado ao lado de outra coisa. Aqui não é isso: num
+   cartão de lista, a segunda e a terceira linha são o conteúdo. Quem reservou,
+   a que horas, em que quarto, quanto tempo dura o vídeo — é por causa disso que
+   se abre o cartão, e a 12 px lia-se como nota de pé de página de si própria.
+   Só dentro das listas: não se toca no ficheiro da biblioteca, e a `.o-caption`
+   continua a 12 em todo o lado onde é mesmo legenda. */
+
+/* Lista de definição: rótulo à esquerda, valor à direita. É a única exceção
+   ao alinhamento à esquerda, e só porque o da direita é valor. */
+.residente__estado { display: flex; flex-direction: column; gap: var(--o-space-5); margin: 0; }
+.residente__linha {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: var(--o-space-5); min-width: 0;
+}
+/* O rótulo e o valor com o mesmo tamanho, o do texto de apoio. O valor ficava
+   nos 14 do cartão também no telemóvel ("Quarto 3 · Barreiro T4", no Status),
+   ao lado de um rótulo de 13: as etiquetas e as legendas de dentro têm o seu. */
+.residente__linha dt { color: var(--o-text-secondary); font-size: var(--o-texto-apoio); }
+.residente__linha dd { margin: 0; text-align: right; font-size: var(--o-texto-apoio); }
+.residente__valor { display: inline-flex; align-items: center; gap: var(--o-space-4); }
+
+/* Um cartão que é ligação ou botão: cor herdada, sem sublinhado nem aro do
+   agente do navegador, seta discreta. */
+button.residente__alvo { font: inherit; padding: 0; cursor: pointer; }
+.residente__alvo { color: inherit; text-decoration: none; }
+.residente__alvo:hover { color: inherit; text-decoration: none; }
+/* `flex-direction` explícito: quando esta classe assenta no próprio
+   .o-card__body, que já é coluna, sem isto os itens empilhavam. */
+.residente__item { display: flex; flex-direction: row; align-items: center; gap: var(--o-space-5); min-width: 0; }
+.residente__icone {
+  display: grid; place-items: center; flex: none;
+  width: 48px; height: 48px;
+  border-radius: var(--o-radius-md);
+  background: var(--o-accent-soft);
+  color: var(--o-accent);
+}
+.residente__texto { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+.residente__nome { font-size: var(--o-text-md); font-weight: var(--o-weight-semibold); margin: 0; }
+.residente__seta { color: var(--o-text-tertiary); flex: none; }
+/* Os avisos são a única coisa nesta página que pode ter pressa, por isso saem
+   do vidro comum e ganham a luz quente da atmosfera, com um filete de madeira
+   à esquerda. É acento, não fundo de secção: são poucos cartões e o quente
+   fica bem abaixo do oitavo do que se vê. O texto quente é o --o-lime-700, o
+   único da rampa que passa em contraste. */
+/* Cartão com filete vertical à esquerda.
+   Os cantos desse lado ficam retos de propósito: o cartão recorta pelo raio, e
+   a curva comia as pontas do filete — via-se só o meio dele. Vale
+   para qualquer cartão que leve filete, não só para os avisos. */
+.cartao--filete {
+  position: relative;
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+.cartao--filete::before {
+  content: "";
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 5px;
+  background: var(--o-border-strong);
+}
+
+.residente__aviso-cartao {
+  border-color: var(--o-lime-400);
+  /* Uma cor quente chapada e opaca, sem degradé e sem vidro: o aviso é o
+     único cartão da página que pode ter pressa, e o que o destaca é ser o
+     único que não deixa ver a atmosfera por trás. Sem transparência o
+     desfoque não faz nada, por isso desliga-se — poupa uma camada. */
+  background: var(--o-lime-300);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.residente__aviso-cartao::before { background: var(--o-lime-600); }
+.residente__aviso-cartao .residente__nome { color: var(--o-lime-700); }
+.residente__aviso { gap: var(--o-space-3); }
+.residente__aviso p { margin: 0; }
+/* As mudanças de linha que a gestão escreveu ficam: um aviso com parágrafos
+   lia-se num bloco só. */
+.residente__aviso-texto { white-space: pre-line; }
+/* A data é curta e não deve partir-se: o título é que tem de ceder. */
+.residente__linha time { white-space: nowrap; flex: none; }
+.residente__aviso .residente__linha { align-items: baseline; }
+
+/* A lista das reservas por dia, na página das reservas.
+   O ar por cima do nome do dia é muito maior do que o que o separa da sua
+   própria lista, 40 contra 8: é o que faz o rótulo pertencer ao que vem a
+   seguir e não ao cartão que ficou acima. */
+/* O ar entre dias: 24 acima do nome do dia contra 8 abaixo dele. O que faz o
+   agrupamento é a proporção de três para um — o rótulo pertence ao que vem
+   por baixo — e não a distância absoluta. Estava em 40, o que dava 65 px de
+   um cartão ao seguinte contando o rótulo pelo meio, e a lista lia-se
+   esticada. Com 24 são 49, e a família continua a ver-se. */
+.reservas { gap: var(--o-space-8); }
+.reservas__grupo { gap: var(--o-space-4); }
+
+/* A ação principal do inquilino, no fim da lista de reservas. Encostada à
+   esquerda como tudo o resto; no telemóvel abre para a largura toda, que é o
+   polegar que lhe chega e é o gesto mais repetido da app. */
+.residente__accao { align-self: flex-start; text-decoration: none; }
+@media (max-width: 560px) {
+  .residente__accao { align-self: stretch; }
+}
+
+/* ========================================================================
+   O botão principal, ao passar o rato: o índigo da marca
+   Era só do "Fazer reserva" e passou a ser de todos os botões principais,
+   decidido pelo Bruno a 14 de outubro de 2026 ("a ação que quero sobre os
+   botões é a que está na app"). A biblioteca escurece a tinta um tom
+   (--o-action-hover), que mal se via; a app abre-a para o índigo do logótipo,
+   e a pressão vai ao índigo escuro, para o toque continuar a leitura em vez de
+   saltar outra vez para a tinta. O hover só onde há rato: num telemóvel, um
+   toque deixava a cor colada. No tema escuro a pílula é branca e fica com o
+   hover da biblioteca. O botão dos emails faz o mesmo
+   (`supabase/functions/_shared/emails/moldura.js`).
+   ======================================================================== */
+:root { --o-acao-ao-passar: var(--o-accent); --o-acao-ao-carregar: var(--o-accent-active); }
+:root[data-theme="dark"] { --o-acao-ao-passar: var(--o-action-hover); --o-acao-ao-carregar: var(--o-action-active); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) { --o-acao-ao-passar: var(--o-action-hover); --o-acao-ao-carregar: var(--o-action-active); }
+}
+@media (hover: hover) and (pointer: fine) {
+  .o-btn--primary:hover:not([disabled]) { background: var(--o-acao-ao-passar); }
+}
+.o-btn--primary:active:not([disabled]) { background: var(--o-acao-ao-carregar); }
+
+/* A anatomia de uma reserva: ícone à esquerda, e à direita três linhas — o
+   espaço com o seu estado, quando, e quem.
+   Tudo empilhado e à esquerda. Antes a pessoa ia encostada à direita, com
+   avatar e um risco a separar, e abaixo dos 620 px saltava para baixo com
+   `width: 100%` mais uma margem — somava mais do que a largura do cartão e o
+   `overflow: hidden` cortava-lhe o quarto. Uma linha não transborda. */
+.reserva { display: flex; flex-direction: row; align-items: center; gap: var(--o-space-5); min-width: 0; }
+.reserva__corpo { display: flex; flex-direction: column; gap: var(--o-space-3); min-width: 0; flex: 1; }
+/* A etiqueta é irmã do bloco de texto, dentro da fila do cartão. A fila está
+   centrada na vertical, e por isso a etiqueta fica a meio da altura do cartão
+   qualquer que seja o número de linhas do texto — antes vivia dentro do bloco
+   de texto e colava-se à primeira linha do título. */
+.reserva > .o-badge,
+.residente__item > .o-badge { flex: none; }
+
+/* Cada dado com o seu ícone. Quebram para a linha de baixo antes de espremer:
+   num telemóvel estreito é o que impede a data de comer as horas. */
+.reserva__meta,
+.ocorrencia__meta {
+  display: flex; flex-wrap: wrap; align-items: center;
+  gap: var(--o-space-3) var(--o-space-6);
+  margin: 0; min-width: 0;
+}
+/* Ícone alinhado pela PRIMEIRA linha, e não pelo meio do bloco.
+   Com `align-items: center`, um texto que parta em duas linhas — "O meu quarto ·
+   Quarto 3" num telemóvel — punha o símbolo a flutuar entre as duas, sem
+   pertencer a nenhuma. O ícone é do que começa ali, por isso alinha com o
+   começo. Os 2 px centram o símbolo de 16 na altura de linha, para o caso de uma
+   linha só — que é o comum — continuar a parecer centrado. */
+.reserva__meta > span,
+.ocorrencia__meta > span {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: var(--o-space-3);
+  min-width: 0;
+}
+.reserva__meta > span > .o-icon,
+.ocorrencia__meta > span > .o-icon { margin-top: 2px; }
+.reserva__meta .o-icon,
+.ocorrencia__meta .o-icon { color: var(--o-text-tertiary); flex: none; }
+.reserva__nome { color: var(--o-text-primary); font-weight: var(--o-weight-medium); }
+/* O quarto é a outra metade de saber quem é, por isso é o único a levar acento
+   e o peso de negrito: é o que se procura quando se percorre a lista. */
+.reserva__quarto { color: var(--o-accent-text); font-weight: var(--o-weight-bold); }
+/* E fica mais perto do nome do que o vão comum da meta. Os dezasseis píxeis
+   servem para separar dados diferentes — a hora do dia, o dia do espaço — e
+   aqui não são dois dados: são duas metades da mesma resposta à pergunta
+   "quem". Quando quebra para duas linhas o vão vertical não muda, porque aí
+   voltam mesmo a ser duas linhas. */
+.reserva__meta--quem { column-gap: var(--o-space-5); }
+.reserva__quarto .o-icon { color: currentColor; }
+
+/* A minha reserva no meio das dos outros.
+   O cartão inteiro toma a cor, com o filete à esquerda e o ícone em acento
+   cheio: percorre-se a fila e vê-se de quem é sem ler uma palavra. A cor não
+   vai sozinha — a linha da pessoa diz "Você".
+
+   Chapa e não vidro, e a razão é medida. Era um lavado translúcido por cima do
+   vidro, e um lavado translúcido acompanha o que tem por trás: o que tem por
+   trás é a atmosfera, que é lilás em toda a página. O cartão andava com o fundo
+   e nunca se separava dele. Opaco, deixa de acompanhar — é a mesma cor no topo
+   da página e no fim dela.
+
+   O lilás é o institucional, o mesmo do campo de pesquisa e das etiquetas do
+   Início, e é o que dá a separação mais pareja nas duas pontas da atmosfera:
+   1,26 contra o lilás cheio do canto de cima e 1,31 contra o quase-branco do
+   resto. As alternativas ganham numa ponta e perdem na outra — o acento a 13 %
+   sobre branco dá 1,41 e 1,17, a 22 % dá 1,21 e 1,36. Com o aro de tinta e a
+   sombra por cima, lê-se como chapa pousada. Tinta sobre ele dá 13,3:1. */
+.residente__reserva.is-minha {
+  background-color: var(--o-atm-blush);
+  background-image: none;
+}
+.residente__reserva.is-minha::before { background: var(--o-accent); }
+
+/* O espaço que está ocupado neste momento apanha o mesmo verde da etiqueta,
+   em lavado: é a linha que interessa a quem abre a página a meio da tarde.
+   Vem depois da minha de propósito. Quando a reserva a decorrer é a minha, o
+   fundo é o verde — o estado é o que muda ao longo do dia — e a posse continua
+   a dizer-se pelo filete e pelo ícone, que este verde não toca. */
+.residente__reserva.is-a-decorrer {
+  /* Opaco pela mesma razão, e sobre branco para o verde não apanhar o lilás da
+     atmosfera por baixo e vir turvo. Aqui é a matiz que separa, e não a
+     claridade: verde no meio de lilás vê-se de qualquer parte da página. */
+  background-color: var(--o-white);
+  background-image: linear-gradient(var(--o-success-soft), var(--o-success-soft));
+}
+
+/* Os cartões lavados perdem o brilho interior do vidro. É um `inset 0 1px 0`
+   de branco a 92 % que a biblioteca põe no topo de tudo o que é vidro, e sobre
+   um fundo sem cor lê-se como luz a apanhar o rebordo. Por cima de um lavado
+   deixa de ser luz e passa a ser uma linha branca colada ao topo. Fica o aro e
+   a sombra. */
+.residente__reserva.is-minha,
+.residente__reserva.is-a-decorrer {
+  box-shadow: var(--o-glass-rim), var(--o-shadow-md);
+}
+.residente__reserva.is-minha .residente__icone {
+  background: var(--o-accent);
+  color: var(--o-accent-on);
+}
+
+/* Uma reserva já passada continua a ler-se e não disputa a atenção: quem o diz
+   é o nome do espaço, que cede para o texto secundário, e a etiqueta, que diz
+   "Passada" por palavras.
+   Não se esbate o cartão inteiro com `opacity`. Primeiro porque a opacidade
+   compõe o texto com o fundo e punha a linha das horas em 2,4:1, longe dos
+   4,5:1 exigidos. Depois porque apagava com ele o filete de acento, que é
+   justamente o que diz de quem é a reserva. E, de resto, nunca chegava a
+   ver-se: a cascata de entrada anima a mesma propriedade até 1, com
+   `forwards`, e o valor animado ganha ao declarado.
+   E também não se lhe tira o contorno nem a sombra, como estava: um cartão sem
+   aro no meio de cartões com aro não se lê como passado, lê-se como por
+   acabar. O recuo faz-se com a palavra e com a cor do título, e a moldura é
+   igual à de todos. */
+.residente__reserva.is-passada { border-color: var(--o-border-subtle); }
+.residente__reserva.is-passada .residente__nome { color: var(--o-text-secondary); }
+.residente__reserva .o-card__body { padding: var(--o-space-5) var(--o-space-6); }
+
+/* ---------------------------------------------------------------------------
+   MARCAR  ·  a folha que reserva um espaço
+   ----------------------------------------------------------------------------
+   Quatro passos, e a ordem não é decorativa: cada escolha decide o que a
+   seguinte pode oferecer. Por isso os passos aparecem à medida que são
+   possíveis, em vez de estarem todos lá desde o início com três deles mortos.
+   ------------------------------------------------------------------------ */
+/* O .o-segment é inline-flex, mas numa coluna de flex os filhos esticam por
+   omissão e a barra ia de bordo a bordo. */
+.residente__filtro { align-self: flex-start; }
+
+.marcar { display: flex; flex-direction: column; }
+/* A barra de passos saiu do corpo e passou a viver presa ao topo da folha: o
+   corpo é o que rola, e um cabeçalho que rola com o conteúdo deixa de ser
+   cabeçalho. Leva a goteira do corpo, que já não é ele a dá-la. */
+.folha__cabecalho { padding: 0 var(--o-space-8); }
+/* O "Voltar" em madeira, a pedido. E o unico botao quente da app: a regra da
+   casa reserva a madeira para acento e proibe-a em botoes, e esta e a excecao
+   assumida. A tinta por cima e nao o branco, que branco sobre madeira da 2,0:1
+   e tinta da 7,6:1. */
+.marcar__voltar {
+  background: var(--o-cat-amber);
+  color: var(--o-ink-900);
+}
+@media (hover: hover) and (pointer: fine) {
+  .marcar__voltar:hover:not([disabled]) { background: var(--o-lime-500, var(--o-cat-amber)); filter: brightness(0.95); }
+}
+
+/* A barra dos passos, no topo da folha.
+   Quatro colunas iguais, o fio a ligá-las por trás e o valor escolhido por
+   baixo do nome. Não é decoração: é o que diz onde se está e o que já se
+   escolheu, agora que os passos anteriores deixaram de estar à vista. */
+.passos {
+  display: flex;
+  margin: 0;
+  /* As bolas sobem. O título já traz 12 px de respiro por baixo de si, e com
+     mais 16 aqui somavam 28 acima contra 13 abaixo do rótulo: o grupo ficava
+     encostado ao painel branco e com um vazio em cima. Seis pixéis deixam 18
+     acima e 16 abaixo, que é o mesmo ar dos dois lados.
+     O anel do radar cresce até ao dobro da bola — 14 px para cada lado — e com
+     este respiro passa a assomar para dentro da faixa do título. Não há mal:
+     desde que a barra saiu do corpo que rola, o que a corta é só o bordo do
+     diálogo, e desse está longe. */
+  padding: var(--o-space-3) 0 var(--o-space-6);
+  list-style: none;
+  border-bottom: 1px solid var(--o-border-subtle);
+}
+.passos__item { position: relative; flex: 1 1 0; min-width: 0; }
+/* O fio entra de um centro ao outro, mas pára antes das bolas: assim não é
+   preciso tapá-lo com fundo nenhum, que dentro de vidro nunca bate certo. */
+.passos__item + .passos__item::before {
+  content: "";
+  position: absolute; top: 14px; height: 1px;
+  left: calc(-50% + 20px); right: calc(50% + 20px);
+  background: var(--o-border-strong);
+}
+.passos__item.is-atual::before,
+.passos__item.is-feito::before { background: var(--o-accent-border); }
+
+.passos__alvo {
+  display: flex; flex-direction: column; align-items: center;
+  gap: var(--o-space-2);
+  width: 100%; padding: 0;
+  border: 0; background: none; font: inherit; text-align: center;
+  cursor: pointer;
+  transition: opacity var(--o-dur-hover) ease;
+}
+.passos__alvo[disabled] { cursor: default; }
+.passos__bola {
+  position: relative;
+  display: grid; place-items: center;
+  width: 28px; height: 28px;
+  border: 1.5px solid var(--o-border-strong);
+  border-radius: var(--o-radius-full);
+  color: var(--o-text-tertiary);
+  font-size: var(--o-texto-apoio);
+  font-variant-numeric: tabular-nums;
+  transition: border-color var(--o-dur-hover) ease, color var(--o-dur-hover) ease,
+              background-color var(--o-dur-hover) ease, box-shadow var(--o-dur-hover) ease;
+}
+/* O número, o nome e o valor de cada passo vivem dentro de uma folha, e seguem a
+   norma do texto de apoio: 14 no computador, 13 no telemóvel, nas três barras
+   (a da reserva, a dos pop-ups da gestão e a do formulário do convite). Até 27
+   de outubro de 2026 a da reserva ia a 12 e a 11, um degrau que a escala não tem
+   para texto numa folha, e as outras duas corrigiam-no cada uma por si. */
+.passos__nome { font-size: var(--o-texto-apoio); color: var(--o-text-tertiary); }
+.passos__nota {
+  font-size: var(--o-texto-apoio); color: var(--o-text-tertiary);
+  max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+
+/* Os já dados: aro de acento, para se ver de relance até onde se chegou. */
+.passos__item.is-feito .passos__bola {
+  background: var(--o-accent);
+  border-color: var(--o-accent);
+  color: var(--o-accent-on);
+}
+.passos__item.is-feito .passos__nome { color: var(--o-text-secondary); }
+.passos__item.is-feito .passos__nota { color: var(--o-accent-text); }
+
+/* O de agora: aro cheio de acento e um halo por fora, que é o mesmo sinal que
+   a biblioteca usa no foco. Três sinais e nenhum deles é só a cor do texto. */
+.passos__item.is-atual .passos__bola {
+  border-color: var(--o-accent);
+  color: var(--o-accent-text);
+  background: var(--o-accent-soft);
+  box-shadow: 0 0 0 3px var(--o-accent-soft);
+}
+.passos__item.is-atual .passos__nome { color: var(--o-text-primary); font-weight: var(--o-weight-semibold); }
+
+/* O radar do passo corrente.
+   Um anel que sai da bola e se apaga, de dois em dois segundos. É a única
+   coisa que se mexe sozinha na folha, e é de propósito: num pop-up com quatro
+   escolhas, saber onde se está é a informação que mais se procura, e o
+   movimento leva o olho lá sem ocupar espaço nenhum.
+   Tem de ser keyframes — um ciclo não se faz com transição. A regra da casa
+   proíbe-os nas entradas, que é outro caso: aqui não há entrada, há batida.
+   Em repouso o anel é invisível, e isso é o que o desliga em movimento
+   reduzido: o motion.css corta a duração e as repetições, o anel volta ao
+   estado base e não se vê. */
+.passos__item.is-atual .passos__bola::after {
+  content: "";
+  position: absolute;
+  inset: -1.5px;
+  border-radius: var(--o-radius-full);
+  border: 1.5px solid var(--o-accent);
+  opacity: 0;
+  animation: passos-radar 2s var(--o-ease-out) infinite;
+}
+@keyframes passos-radar {
+  from { transform: scale(1); opacity: 0.5; }
+  to { transform: scale(2); opacity: 0; }
+}
+.passos__item.is-atual .passos__nota { color: var(--o-text-secondary); }
+
+@media (hover: hover) and (pointer: fine) {
+  .passos__alvo:not([disabled]):hover .passos__bola { border-color: var(--o-accent); }
+}
+.passos__alvo:focus-visible { outline: none; }
+.passos__alvo:focus-visible .passos__bola { outline: 2px solid var(--o-focus-ring); outline-offset: 3px; }
+
+/* Em ecrã estreito o nome chega; a dica e o valor não cabem em quatro colunas
+   de oitenta pixéis sem se partirem ao meio. */
+@media (max-width: 400px) {
+  .passos__nota { display: none; }
+}
+
+/* Um passo entra deslizando do lado de onde vem: da direita quando se avança,
+   da esquerda quando se volta. É o que diz que se anda numa fila e não que o
+   conteúdo se trocou sozinho.
+   Entrada por `@starting-style` e transição, e não por keyframes: o ecrã é
+   remontado a cada passo, por isso o estado inicial aplica-se na inserção. */
+.marcar__ecra {
+  /* O painel branco do passo. Sangra para os tres bordos: as margens negativas
+     anulam o vao de 16 que o `.marcar` poe por baixo do cabecalho e as margens
+     de 24 do corpo da folha. Assim o branco encosta ao fio que o separa dos
+     passos e vai de lado a lado do pop-up.
+     Leva tudo o que e do passo, a nota da casa incluida: fora dele a nota lia-se
+     como aviso da app e nao como regra daquele espaco. */
+  /* Sem margem negativa em cima: o painel branco começa onde o corpo começa,
+     que é logo abaixo do fio da barra de passos. Aos lados e em baixo continua
+     a sangrar, para o branco ir de bordo a bordo do pop-up. */
+  margin: 0 calc(var(--o-space-8) * -1) calc(var(--o-space-8) * -1);
+  padding: var(--o-space-7) var(--o-space-8) var(--o-space-8);
+  background: var(--o-white);
+  opacity: 1;
+  transform: none;
+  transition: opacity var(--o-dur-menu) var(--o-ease-out),
+              transform var(--o-dur-menu) var(--o-ease-out);
+}
+@starting-style {
+  .marcar__ecra { opacity: 0; transform: translateX(12px); }
+  .marcar[data-sentido="tras"] .marcar__ecra { transform: translateX(-12px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .marcar__ecra { transition: opacity var(--o-dur-menu) var(--o-ease-out); }
+  @starting-style {
+    .marcar__ecra,
+    .marcar[data-sentido="tras"] .marcar__ecra { transform: none; }
+  }
+}
+
+/* As filas de escolha do dia e da duração quebram para a linha de baixo em vez
+   de rolarem: agora que o passo é o único conteúdo do ecrã, há altura para as
+   mostrar inteiras, e uma fila que rola esconde metade das opções. */
+.marcar__duracoes { display: flex; flex-wrap: wrap; gap: var(--o-space-3); }
+.marcar__duracao { flex-direction: row; }
+/* O calendário é o da biblioteca e ocupa a largura toda do cabeçalho: as sete
+   colunas repartem-na, e o dia continua a ser um círculo de 30 centrado na sua
+   célula. Assenta em branco opaco — uma grelha de números precisa de fundo
+   firme, e sobre o vidro os dias apagados quase desapareciam. */
+.marcar__calendario { width: 100%; }
+/* O mês é o título deste passo, e um título é negrito: a biblioteca dá-lhe o
+   500 de um rótulo de controlo, que aqui fica aquém. */
+/* Um dia que se vê mas não se pode marcar não é só cinzento: não tem aro nem
+   fundo, para não parecer um alvo apagado. O de fora do mês soma-lhe a tinta
+   mais clara da biblioteca. */
+.marcar__calendario .o-cal__day[disabled] { color: var(--o-text-tertiary); }
+.marcar__calendario .o-cal__day.is-outside[disabled] { color: var(--o-text-disabled); }
+/* Hoje leva o lilás institucional cheio, e não o aro de acento da biblioteca:
+   é o ponto de partida da grelha e tem de se ver antes de tudo o resto.
+   Cede ao dia escolhido, que é o único que pode levar o acento cheio — senão
+   ficavam dois dias a dizer "é este". */
+/* O dia escolhido veste-se como as escolhas dos passos 3 e 4: as mesmas quatro
+   declarações do `.o-segment__item[aria-selected]` da biblioteca, copiadas tal
+   e qual. A biblioteca pinta o dia do calendário a acento cheio, que é outro
+   idioma — e dois idiomas de seleção na mesma folha fazem duvidar se querem
+   dizer a mesma coisa. */
+.marcar__calendario .o-cal__day.is-edge {
+  background: var(--o-accent-soft);
+  border-color: var(--o-accent-border);
+  color: var(--o-accent-text);
+  box-shadow: var(--o-glass-highlight), var(--o-shadow-sm);
+  font-weight: var(--o-weight-medium);
+}
+@media (hover: hover) and (pointer: fine) {
+  .marcar__calendario .o-cal__day.is-edge:hover { background: var(--o-accent-soft-hover); }
+}
+
+/* O .o-segment__item nasce transparente porque conta com a barra de vidro à
+   volta a dar-lhe forma. Aqui não há barra: cada opção está solta numa grelha,
+   e sem pílula em repouso não se lia como coisa em que se toca. */
+/* Sobre o branco do painel, o aro de vidro da biblioteca desaparece: os
+   controlos ficam com aro de tinta ténue, que é o que os desenha.
+   E ao tamanho do corpo, como os dias do calendário: o `.o-segment__item`
+   nasce a 12 porque conta viver numa barra apertada, e estes são a escolha do
+   passo. Duração e hora andam juntas — são o mesmo tipo de controlo. */
+.marcar__duracao, .marcar__hora {
+  border-color: var(--o-border);
+  font-size: var(--o-text-md);
+}
+.marcar__espacos .escolha:not(.is-escolhida) { border-color: var(--o-border); }
+.marcar__vazio { margin: 0 0 var(--o-space-5); }
+/* O número do passo é o que diz que há ordem, sem uma linha de texto a dizê-lo. */
+.marcar__numero {
+  display: grid; place-items: center; flex: none;
+  width: 20px; height: 20px;
+  border-radius: var(--o-radius-full);
+  background: var(--o-accent);
+  color: var(--o-accent-on);
+  font-size: var(--o-text-2xs);
+  font-variant-numeric: tabular-nums;
+}
+/* A regra que o gestor escreveu para aquele espaço. Leva a luz quente da
+   atmosfera, como os avisos: é a casa a falar, não a interface. */
+
+.marcar__espacos { display: flex; flex-direction: column; gap: var(--o-space-4); }
+.escolha .residente__seta { margin-left: auto; }
+/* O espaço escolhido toma a cor, como a minha reserva na lista: mesmo sinal
+   para a mesma ideia — este é o que me diz respeito. */
+.escolha.is-escolhida {
+  background-image: linear-gradient(var(--o-accent-soft), var(--o-accent-soft));
+  border-color: var(--o-accent-border);
+}
+.escolha.is-escolhida .residente__icone { background: var(--o-accent); color: var(--o-accent-on); }
+
+/* As horas não cabem numa fila: são dezenas e a folha é estreita. Grelha que
+   se ajusta, com o mínimo pelo que uma hora e um nome precisam. */
+.marcar__horas {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  gap: var(--o-space-3);
+}
+.marcar__hora { min-width: 0; gap: 1px; }
+.marcar__hora[disabled] { opacity: 0.55; }
+/* Quem tem a hora tomada. Fica lá, apagado: saber que a cozinha está ocupada
+   das sete às oito e meia vale mais do que ver um buraco na grelha. */
+.marcar__quem {
+  font-size: var(--o-text-2xs);
+  max-width: 100%;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+
+/* ---------------------------------------------------------------------------
+   CARTÃO NOTURNO  ·  o Status
+   ----------------------------------------------------------------------------
+   Leva a tinta do tema escuro no meio de uma página clara. É o cartão com a
+   informação que decide alguma coisa — se a renda está paga, se o contrato
+   acaba — e numa página em que tudo é vidro claro, o que destaca não é mais
+   uma cor: é ser o único opaco e o único escuro.
+
+   Não é o tema escuro ligado à força: são os tokens da rampa de índigo postos
+   à mão neste cartão, para o resto da página não mexer.
+   ------------------------------------------------------------------------ */
+.cartao--noite {
+  /* Numa superfície escura, um filete escuro não é filete. A biblioteca já
+     resolve isto no tema escuro — os bordos deixam de ser tinta com alfa e
+     passam a branco da marca com alfa — e este cartão, que é uma superfície
+     escura no meio de uma página clara, redefine os dois tokens com esses
+     mesmos valores. Só os bordos: ligar o tema escuro inteiro mexia no texto,
+     nas etiquetas e nas superfícies, e a tinta deste cartão é posta à mão de
+     propósito. */
+  --o-border: rgba(249, 249, 253, 0.13);
+  --o-border-strong: rgba(249, 249, 253, 0.24);
+  background: var(--o-ink-900);
+  border-color: var(--o-ink-700);
+  color: var(--o-ink-025);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: var(--o-shadow-md);
+}
+.cartao--noite .o-overline { color: var(--o-ink-200); }
+/* O título de um cartão de tinta não é uma etiqueta de secção. As etiquetas são
+   as 11 px da biblioteca e servem para arrumar; isto é o nome do cartão, e num
+   cartão escuro — que é o único opaco da página — tem de se ler de relance.
+   Daí 14 em negrito e a branco, com a caixa alta e o tracking das etiquetas:
+   sobe de tamanho e de peso, mas continua a ler-se como rótulo e não como
+   título de página. */
+.cartao__titulo {
+  margin: 0;
+  font-size: var(--o-text-md);
+  font-weight: var(--o-weight-bold);
+  letter-spacing: var(--o-tracking-caps);
+  text-transform: uppercase;
+  color: var(--o-text-primary);
+}
+.cartao--noite .cartao__titulo { color: var(--o-white); }
+/* A única palavra do título que muda de mês para mês é o mês, e é a que se vem
+   cá ver: leva sublinhado. Com folga por baixo, que um traço encostado às
+   hastes das letras lê-se como risco e não como ênfase. */
+.cartao__titulo-mes {
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 4px;
+}
+/* O que no título é condição e não assunto — uma data, um prazo — desce ao
+   tamanho das etiquetas. Fica na mesma linha e na mesma caixa alta: é o mesmo
+   título, dito em dois tempos. */
+.cartao__titulo-nota {
+  font-size: var(--o-text-2xs);
+  font-weight: var(--o-weight-semibold);
+}
+.cartao--noite .residente__linha dt { color: var(--o-ink-150); }
+.cartao--noite .residente__linha dd { color: var(--o-ink-025); }
+.cartao--noite .o-caption { color: var(--o-ink-200); }
+/* A etiqueta neutra assenta em tinta mais clara do que o cartão, que é a única
+   maneira de um pill se ver sobre um fundo já escuro.
+   Só a neutra: as de estado trazem da biblioteca o verde, o âmbar, o vermelho
+   e o azul cheios, e um seletor de dois níveis como este ganhava-lhes por
+   especificidade e devolvia-as todas a esta mesma pílula de tinta — que é
+   precisamente o que ninguém quer de uma etiqueta cuja função é a cor. */
+.cartao--noite .o-badge:not([class*="o-badge--"]) {
+  background: var(--o-ink-800); border-color: var(--o-ink-700); color: var(--o-white);
+}
+/* As etiquetas de estado, em cartão de tinta, enchem-se com o tom fundo da sua
+   cor e escrevem a branco.
+
+   A biblioteca enche-as com o tom 300 e escreve por cima em tinta, e está certo
+   sobre vidro claro: rosa #F2758C com #131032 dá 6,7:1. Sobre um cartão escuro
+   a mesma pílula vira um lavado pálido no meio do escuro, e a tinta por cima
+   dela lê-se abafada. Descer ao tom 700 resolve as duas coisas de uma vez: a
+   etiqueta passa a ser matéria escura como o cartão é, e o branco por cima
+   dá entre 5,7:1 e 10,4:1 conforme a cor.
+
+   O que não muda é a regra da casa: a cor nunca vai sozinha, vai sempre com a
+   palavra. */
+.cartao--noite .o-badge--success { background: var(--o-green-700); color: var(--o-white); }
+.cartao--noite .o-badge--warning { background: var(--o-amber-700); color: var(--o-white); }
+.cartao--noite .o-badge--danger { background: var(--o-red-700); color: var(--o-white); }
+.cartao--noite .o-badge--info { background: var(--o-blue-700); color: var(--o-white); }
+/* O quarto e a casa são a âncora do cartão: é o que diz de quem é isto. */
+.cartao--noite .residente__destaque { font-weight: var(--o-weight-semibold); }
+
+/* O próximo pagamento, dentro do Status: as parcelas, o somatório e o rótulo a
+   fechar. Separa-se da lista de cima por um filete, como o total se separa das
+   parcelas. Chegou a não o ter, por receio de dois fios fazerem do cartão uma
+   tabela; com o bloco a crescer — quatro parcelas, um total e um rótulo — o
+   respiro sozinho deixava as duas metades a escorrer uma para a outra. */
+.estado__proximo {
+  display: flex; flex-direction: column; gap: var(--o-space-3);
+  margin-top: var(--o-space-7);
+  padding-top: var(--o-space-7);
+  border-top: 1px solid var(--o-border-strong);
+}
+/* Aqui o somatório vem depois das parcelas, e por isso o fio troca de sítio:
+   deixa de separar o total do que vem abaixo e passa a fechá-lo por cima, como
+   numa conta somada à mão. */
+.estado__proximo .conta__rubricas { border-top: 0; padding-top: 0; margin-top: 0; }
+.estado__proximo .conta__valor {
+  margin-top: var(--o-space-5);
+  /* O número grande precisa de mais ar por cima do que uma linha de texto: a
+     distância mede-se à altura das letras, e estas são o dobro das outras. */
+  padding-top: var(--o-space-7);
+  border-top: 1px solid var(--o-border-strong);
+}
+
+/* ---------------------------------------------------------------------------
+   COMUNIDADE  ·  o que faz do Início a página da casa
+   ------------------------------------------------------------------------ */
+.comunidade__cabecalho {
+  display: flex; align-items: baseline; gap: var(--o-space-5);
+  flex-wrap: wrap;
+}
+.comunidade__cabecalho .o-h3 { margin: 0; }
+/* Corpo, e não o 13 px da UI densa: ao lado de um título de 18 px era o único
+   tamanho da página que não era nem corpo nem legenda. O peso médio diz que é
+   ação e não texto corrido. */
+.comunidade__acao {
+  margin-left: auto; white-space: nowrap;
+  font-weight: var(--o-weight-medium);
+  transition: color var(--o-dur-hover) ease, transform var(--o-dur-press) var(--o-ease-out);
+}
+.comunidade__acao:active { transform: scale(0.97); }
+
+/* ---------------------------------------------------------------------------
+   WIDGET DO DIA  ·  o tempo e a pergunta no mesmo cartão
+   ----------------------------------------------------------------------------
+   Deitado: a capa à esquerda e o conteúdo à direita, em duas zonas. De pé
+   ficaria com uma capa 3:2 à largura toda da página, que é imagem a mais para
+   o que o cartão diz. Em ecrã estreito empilha, e aí a proporção 3:2 volta.
+   ------------------------------------------------------------------------ */
+/* Telemóvel: o invólucro deixa de ser cartão e cada grupo passa a sê-lo — o
+   tempo com a pergunta num, o Status noutro, como estavam. Desktop: o
+   invólucro volta a cartão e o grupo desaparece com `display: contents`, pondo
+   as três zonas lado a lado como colunas irmãs. Uma estrutura, dois desenhos. */
+.widget-dia {
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  overflow: visible;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.widget-dia__corpo { display: flex; flex-direction: column; gap: var(--o-space-6); }
+.widget-dia__par,
+.widget-dia__status {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--o-glass-border);
+  border-radius: var(--o-shape-card);
+  box-shadow: var(--o-glass-highlight), var(--o-glass-rim), var(--o-shadow-sm);
+  overflow: hidden;
+}
+/* O conteúdo do Status centra-se na vertical, como o tempo e a pergunta. Só se
+   nota no degrau 3, onde a coluna é esticada à altura das outras duas e o
+   Status, sendo a mais curta, ficava pousado no topo. Nos outros degraus a
+   caixa tem a altura do que lá está dentro e centrar não muda nada. */
+/* Mais folga do que o corpo comum de um cartão: este é o único escuro da
+   página e a tinta encosta-se mais ao bordo do que o vidro. Mesmo na coluna
+   mais apertada, a de 320 px, sobram 48 px entre o rótulo e o valor. */
+.widget-dia__status {
+  justify-content: center;
+  padding: var(--o-space-9);
+  /* O vão do título para a lista é o do aviso, 6 px, e não os 12 do corpo de
+     cartão da biblioteca: com 12 era igual ao vão entre linhas e o título
+     lia-se como mais uma delas. */
+  gap: var(--o-space-3);
+}
+.widget-dia__par {
+  background: var(--o-glass-bg);
+  -webkit-backdrop-filter: blur(var(--o-glass-blur)) saturate(var(--o-glass-saturate));
+  backdrop-filter: blur(var(--o-glass-blur)) saturate(var(--o-glass-saturate));
+}
+
+/* O tempo, com o ícone do estado em vez da ilustração.
+   Centrado e não encostado ao topo: as duas zonas esticam à altura do cartão,
+   por isso centrar dentro de cada uma põe os dois medalhões à mesma altura —
+   que é o que se vê, mesmo sem se saber porquê. */
+.widget-dia__tempo { flex-direction: row; align-items: center; gap: var(--o-space-6); }
+/* O azulejo do tempo e o selo da pergunta partilham a medida: são os dois
+   medalhões do widget e, lado a lado, tamanhos diferentes leem-se como
+   desalinho. Uma variável só, que a consulta de media muda de uma vez. */
+.widget-dia { --widget-medalhao: 62px; }
+/* O sol é o único sítio da página onde o quente aparece sozinho, e é literal. */
+.widget-dia__sol {
+  display: grid; place-items: center; flex: none;
+  width: var(--widget-medalhao); height: var(--widget-medalhao);
+  border-radius: var(--o-radius-md);
+  background: var(--o-lime-300);
+  color: var(--o-lime-700);
+}
+/* O componente Icone escreve o tamanho no atributo `style`, que ganha a
+   qualquer classe: sem o !important o ícone não acompanhava o azulejo. */
+.widget-dia__sol .o-icon {
+  width: calc(var(--widget-medalhao) * 0.42) !important;
+  height: calc(var(--widget-medalhao) * 0.42) !important;
+}
+.widget-dia__leitura { display: flex; flex-direction: column; gap: var(--o-space-4); min-width: 0; }
+/* A etiqueta do estado encosta à direita da fila, como todas as etiquetas da
+   app, e centra-se na altura porque a fila do tempo está centrada. O "Agora"
+   que a acompanhava saiu: o cartão é o tempo que está a fazer, e dizer que é
+   agora era dizer duas vezes a mesma coisa.
+   Saiu também o ar que os graus levavam por cima: existia porque a pílula do
+   estado se pousava em cima deles, e agora os graus são o primeiro da coluna. */
+/* A coluna encosta à direita, mas o que está dentro dela alinha pela esquerda:
+   a etiqueta é a peça mais larga e é ela que dá a margem: o sítio começa onde a
+   etiqueta começa. Alinhados pela direita, o pino ficava recuado e as duas
+   linhas liam-se como duas coisas soltas em vez de um bloco. */
+.widget-dia__lado {
+  display: flex; flex-direction: column; align-items: flex-start;
+  gap: var(--o-space-4);
+  margin-left: auto;
+  flex: none;
+}
+/* O estado do tempo em índigo cheio, que é o acento da marca, com o branco
+   dela por cima: 7,32:1, folgado. Vai aqui e não na biblioteca porque é a
+   única etiqueta da app que é rótulo e não estado funcional. */
+.widget-dia__estado {
+  background: var(--o-accent);
+  border-color: transparent;
+  color: var(--o-accent-on);
+}
+
+/* A pergunta do dia é a cena, e o texto vive por cima dela.
+
+   Era uma fila: miniatura à esquerda, texto à direita, fundo branco. Funcionava
+   como linha de lista e não como o que isto é — a única coisa da página que
+   não é número nem estado. A ilustração toma agora a zona toda, com o texto
+   pousado por cima, e o cartão passa a ler-se de longe.
+
+   A ilustração é sempre uma cena nocturna com uma fonte de luz quente, o que
+   dá para ler texto claro — mas só por acaso, e uma imagem nova podia não dar.
+   Daí o véu de tinta por baixo do texto: garante o contraste sem depender do
+   que a imagem tenha naquele canto. */
+.widget-dia__pergunta {
+  position: relative;
+  isolation: isolate;
+  align-items: stretch;
+  gap: var(--o-space-6);
+  padding: var(--o-space-8);
+  min-height: 184px;
+  border-top: 0;
+  /* A tinta por baixo da imagem: enquanto a imagem não chega, e por baixo dela
+     nos bordos que o `cover` não alcance, o que se vê é escuro e não branco. */
+  background: var(--o-ink-900);
+  color: var(--o-ink-025);
+  /* Superfície escura: os bordos passam aos valores que a biblioteca lhes dá
+     no tema escuro, como nos cartões de tinta. Um filete de tinta sobre tinta
+     não é filete. */
+  --o-border: rgba(249, 249, 253, 0.13);
+  --o-border-strong: rgba(249, 249, 253, 0.24);
+}
+/* A data assina o bloco, separada por um fio. O fio atravessa o texto todo e
+   não só a data: é o que o faz ler-se como remate do bloco e não como
+   sublinhado de uma linha. */
+.widget-dia__data {
+  margin-top: var(--o-space-2);
+  padding-top: var(--o-space-5);
+  border-top: 1px solid var(--o-border-strong);
+}
+/* No telemóvel o texto atravessa a zona toda e está ao centro dela, por isso o
+   véu tem de cobrir tudo: um degradê a subir de baixo deixava a primeira linha
+   em cima da parte clara da cena. É um lavado quase parelho, um pouco mais
+   fundo em baixo, que é de onde a luz da ilustração nunca vem. Nos degraus
+   largos o véu deita-se na diagonal, que é onde o texto passa a viver. */
+.widget-dia__pergunta::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(19, 16, 50, 0.3) 0%,
+    rgba(19, 16, 50, 0.46) 48%,
+    rgba(19, 16, 50, 0.7) 100%);
+}
+/* A cena, por trás de tudo. */
+.widget-dia__cena {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: block;
+  overflow: hidden;
+  background: var(--o-bg-sunken);
+}
+.widget-dia__cena .comunidade__capa-imagem { width: 100%; height: 100%; }
+/* O texto claro sobre o véu. A pergunta sobe de 14 para 16: a regra da casa —
+   corpo como tudo o resto — valia numa fila de texto sobre branco; sobre uma
+   ilustração inteira, um 14 desaparece contra o que tem atrás. */
+.widget-dia__pergunta .residente__nome { color: var(--o-white); }
+.widget-dia__pergunta .o-caption { color: var(--o-ink-150); }
+/* A pergunta é o conteúdo deste cartão e não texto de apoio, por isso fica
+   maior do que a norma — e a classe a mais é o que lhe dá peso para a vencer
+   sem um `!important`. */
+.widget-dia__pergunta .o-body-sm.o-text-secondary {
+  color: var(--o-ink-050);
+  font-size: var(--o-text-lg);
+}
+/* A cena respira: vinte e seis segundos de ida e volta, sete por cento de
+   escala, só transformação. Lenta de propósito — este cartão vê-se todos os
+   dias e o que se nota ao abrir cansa à terceira vez. Agora que a imagem toma
+   a zona toda, o movimento lê-se no que está desenhado e não numa faixa.
+
+   Ciclo infinito e decorativo: o bloco de movimento reduzido de motion.css
+   corta-o sozinho, sem precisar de regra própria aqui. */
+.widget-dia__cena .comunidade__capa-imagem {
+  animation: respiro-da-pergunta 26s var(--o-ease-in-out) infinite alternate;
+  will-change: transform;
+}
+@keyframes respiro-da-pergunta {
+  from { transform: scale(1.02); }
+  to { transform: scale(1.1) translate(-1.4%, -1%); }
+}
+/* O texto centra-se na altura da zona, como tudo o que vive num cartão desta
+   página — a leitura do tempo, o Status. Pousado no fundo lia-se como legenda
+   de fotografia; ao centro é o conteúdo do cartão, e a cena é que está por
+   trás dele. */
+.widget-dia__texto {
+  position: relative;
+  z-index: 2;
+  display: flex; flex-direction: column; justify-content: center;
+  /* Encolhe ao que lá está em vez de tomar a zona: é o que faz o fio da data
+     acabar onde a pergunta acaba. A esticar, o fio passava para além da última
+     palavra e lia-se como régua e não como remate. Quando a pergunta é longa, o
+     bloco bate no limite e quebra — e aí o fio tem mesmo a largura da linha
+     cheia, que é a largura do texto. */
+  flex: 0 1 auto;
+  width: fit-content;
+  max-width: 100%;
+  gap: var(--o-space-3); min-width: 0;
+}
+/* Duas disposições, e são mesmo diferentes.
+
+   No telemóvel as zonas empilham e o fio separa-as na horizontal: é a leitura
+   natural de cima para baixo, e o cartão fica curto.
+
+   No desktop empilhar deixava a metade direita vazia — a leitura do tempo não
+   chega para encher uma caixa da largura da página. Lado a lado, o fio passa a
+   vertical, o tempo fica numa coluna fixa e a pergunta ocupa o que sobra. */
+/* Três degraus, e o corte decide-se pela largura que o conteúdo precisa, não
+   por um número redondo.
+
+   Nenhuma zona pode ser espremida abaixo do que precisa para se ler: o
+   invólucro recorta (overflow: hidden) e o que não coubesse desaparecia — foi
+   o que aconteceu ao Status a meio caminho. Por isso as colunas só aparecem
+   quando há largura para todas, e `flex-wrap` fica como rede: se um dia as
+   contas falharem, quebra de linha em vez de cortar. */
+
+/* Degrau 2 — o tempo e a pergunta lado a lado; o Status ainda em cartão à parte.
+   320 da leitura + 300 da pergunta + goteiras dão os 700. */
+@media (min-width: 700px) {
+  /* A faixa cresce com o cartão: aqui a linha tem 156 de alto, dada pela
+     coluna do tempo, e 156 de largo devolve o quadrado. */
+  .widget-dia { --widget-medalhao: 88px; }
+  .widget-dia__par { flex-direction: row; align-items: stretch; flex-wrap: wrap; }
+  /* Dois quintos para o tempo e três para a pergunta, e não meias. A leitura
+     do tempo é sempre a mesma e cabe curta; a pergunta muda todos os dias e
+     pede linha. Só aqui: no degrau 3 entram os três em terços iguais. */
+  .widget-dia__tempo { flex: 2 1 0; min-width: 0; }
+  .widget-dia__pergunta {
+    flex: 3 1 0;
+    min-width: 0;
+  }
+  /* Com largura a sério, o véu deita-se e o texto vai para a esquerda: é a
+     composição de um cartaz, com a cena a respirar do lado que fica livre. O
+     texto pára antes do meio para a data — que encosta à direita do bloco —
+     não ir cair na parte clara da imagem.
+     A diagonal e não a horizontal: o texto assenta em baixo à esquerda, e um
+     véu deitado escurecia também o canto de cima, onde não está nada e a cena
+     tinha para mostrar. Assim o escuro segue o texto e a ilustração abre-se
+     para o canto oposto. */
+  .widget-dia__pergunta::before {
+    background: linear-gradient(
+      68deg,
+      rgba(19, 16, 50, 0.86) 0%,
+      rgba(19, 16, 50, 0.7) 34%,
+      rgba(19, 16, 50, 0.18) 74%,
+      rgba(19, 16, 50, 0.04) 100%);
+  }
+  .widget-dia__texto { max-width: min(58%, 46ch); }
+}
+
+/* Degrau 3 — dois cartões lado a lado: o tempo sobre a pergunta num, o Status
+   no outro.
+
+   Já foram três colunas dentro de um cartão só, separadas por fios. Duas coisas
+   desfizeram esse desenho. O Status ganhou o resumo do próximo pagamento e
+   passou a mandar na altura da linha, deixando as outras duas com meia altura
+   de ar por baixo — ar que não era respiro, era buraco; de pé, uma sobre a
+   outra, enchem a coluna que ele dá. E um cartão único a conter uma metade de
+   vidro claro e uma metade de tinta não é um cartão, é dois colados: o fio
+   fazia o trabalho que o vão faz melhor.
+
+   Fica o que a página já faz nos outros degraus — cada grupo é o seu cartão,
+   com o seu aro e a sua sombra — e a única coisa que muda aqui é a direção:
+   em vez de empilhados, lado a lado.
+
+   O corte nos 1280 é o do desenho anterior e mantém-se: abaixo dele o tempo e
+   a pergunta ainda cabem lado a lado, que é o degrau 2. */
+@media (min-width: 1280px) {
+  /* O invólucro continua a não ser cartão nenhum: quem o é são os dois grupos,
+     como em todos os outros degraus. */
+  .widget-dia__corpo { flex-direction: row; align-items: stretch; flex-wrap: wrap; }
+  /* O par volta a ser caixa — deixa de ser `display: contents` — e com isso
+     recupera o vidro, o aro e a sombra que a regra comum lhe dá. Dentro dele o
+     tempo por cima e a pergunta por baixo, como no telemóvel. */
+  .widget-dia__par {
+    flex: 3 1 420px;
+    min-width: 0;
+    flex-direction: column;
+    flex-wrap: nowrap;
+  }
+  /* O tempo tem a altura do que diz; a pergunta fica com o resto, que é o que
+     põe o selo a acompanhar a linha em vez de a esticar. */
+  .widget-dia__tempo { flex: none; }
+  /* A cena fica com o que sobra da coluna depois do tempo, que é quase tudo:
+     é a altura do Status que a estica, e quanto mais alta melhor lhe assenta. */
+  .widget-dia__pergunta { flex: 1 1 auto; }
+  /* O Status é o cartão do lado e não a terceira coluna de um: mantém o aro e a
+     sombra que já tem nos outros degraus, e o que os separa é o vão. */
+  .widget-dia__status { flex: 2 1 340px; min-width: 0; }
+}
+
+/* Tempo */
+/* O 3xl está declarado nos tokens como título de página, e o cabeçalho já o
+   usa: dois textos do mesmo tamanho no mesmo ecrã disputam o mesmo posto. O
+   2xl continua a ser número de destaque sem competir com o "Boa noite". */
+.comunidade__graus {
+  margin: 0;
+  font-size: var(--o-text-2xl); font-weight: var(--o-weight-bold);
+  line-height: 1; letter-spacing: var(--o-tracking-tight);
+  font-variant-numeric: tabular-nums;
+}
+
+/* A pergunta do dia, no rodapé do widget. Ao tamanho do corpo do texto, como
+   tudo o resto da página: é a pergunta que se destaca pelo que diz, não por
+   ser maior do que o que está à volta. */
+
+/* ---------------------------------------------------------------------------
+   FOLHA  ·  modal no desktop, folha que sobe de baixo no telemóvel
+   Assenta em .o-modal; o que falta à biblioteca é só a variante de baixo.
+   ------------------------------------------------------------------------ */
+.folha { width: min(560px, calc(100vw - 32px)); }
+.folha__titulos { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+/* Zona de arrasto. `touch-action: none` para o browser não roubar o gesto para
+   rolar ou para o puxar-a-actualizar. No desktop não arrasta nada, por isso
+   também não custa nada. */
+.folha__agarrar { touch-action: none; }
+.folha__fechar { margin-left: auto; flex: none; }
+/* Mais ar por cima do título do que a biblioteca dá ao modal. A folha é a
+   camada que tapa a página, e um título encostado ao bordo de cima lê-se como
+   conteúdo que continua de algures em vez de começo de outra coisa. */
+.folha .o-modal__head { padding-top: var(--o-space-9); }
+/* A pega só existe onde a folha sobe: no desktop não há para onde arrastar. */
+.folha__pega { display: none; }
+
+@media (max-width: 640px) {
+  .folha {
+    /* `margin: auto auto 0` encosta o diálogo ao fundo sem sair da camada de
+       topo, que é o que dá o comportamento de folha sem reimplementar nada. */
+    margin: auto auto 0;
+    width: 100%;
+    max-width: none;
+    /* Cantos a direito no telemóvel. A folha vai de bordo a bordo e sobe
+       quase até ao topo: com raio em cima lia-se um cartão pousado sobre a
+       página, quando o que ela é é outra camada a tomar o ecrã. No desktop
+       mantém o raio da folha, que aí é mesmo uma caixa no meio do ecrã. */
+    border-radius: 0;
+    border-bottom: 0;
+    max-height: 88vh;
+  }
+  .folha__pega {
+    display: block;
+    width: 38px; height: 4px;
+    margin: var(--o-space-6) auto var(--o-space-2);
+    border-radius: var(--o-radius-full);
+    background: var(--o-border-strong);
+  }
+  .folha .o-modal__head { padding-top: var(--o-space-7); }
+  /* A folha é uma coluna, e o corpo é a única parte que rola.
+     Sem isto o corpo crescia à vontade dentro de um diálogo travado nos 88vh
+     com `overflow: hidden`: a lista de horas do chuveiro empurrava o rodapé
+     para 2447 px numa janela de 812 e o "Confirmar reserva" ficava cortado,
+     fora do ecrã e fora do alcance. */
+  .folha[open] { display: flex; flex-direction: column; }
+  .folha__agarrar, .folha .folha__cabecalho, .folha .o-modal__foot { flex: none; }
+  .folha .o-modal__body { flex: 1 1 auto; min-height: 0; max-height: none; }
+  /* O fim da folha precisa de mais ar do que o desktop, e por duas razões.
+     A folha encosta ao fundo do ecrã, e por baixo dela ainda há a barra de
+     gestos do telemóvel: o `index.html` pede `viewport-fit=cover`, o que quer
+     dizer que a página passa por baixo dela e nada nesta app contava com isso.
+     E o último elemento a encostar ao fundo fica a raspar, mesmo sem barra.
+     O último elemento é o rodápé quando há rodápé, e o corpo quando não há
+     — daí o `:last-child`, que distingue os dois casos sem os nomear. */
+  /* Três botões e uma confirmação não cabem numa linha de 375 px: partem para
+     a linha de baixo em vez de encolherem até ao ilegivel. */
+  .folha .o-modal__foot {
+    flex-wrap: wrap;
+    padding-bottom: calc(var(--o-space-7) + env(safe-area-inset-bottom, 0px));
+  }
+  .folha .o-modal__body:last-child {
+    padding-bottom: calc(var(--o-space-12) + env(safe-area-inset-bottom, 0px));
+  }
+  /* Sobe de baixo em vez de escalar a partir do centro: a origem do gesto é o
+     fundo do ecrã. Sai pelo mesmo caminho por onde entrou — é o que torna o
+     arrastar para baixo óbvio, porque a folha já vai na direção que o dedo
+     lhe deu. A saída herda a duração curta do .o-modal. */
+  .folha { transform: translateY(100%); }
+  .folha__agarrar { cursor: grab; }
+  .folha__agarrar:active { cursor: grabbing; }
+  .folha[open] { transform: none; }
+  @starting-style {
+    .folha[open] { transform: translateY(100%); }
+  }
+}
+
+/* Anatomia partilhada pelos cartões de evento e de receita. */
+/* As etiquetas dos cartões de evento e de receita vão opacas, no lilás
+   institucional, pela mesma razão das reservas: o lavado translúcido da
+   biblioteca perdia-se por cima do vidro do cartão.
+   A de "Hoje" fica de fora, que já é cheia de propósito e é o que distingue o
+   prato do dia dos outros seis. */
+.comunidade__cartao .o-badge:not(.o-badge--accent) {
+  background: var(--o-atm-blush);
+  border-color: transparent;
+}
+
+.comunidade__cartao { display: flex; flex-direction: column; text-align: left; }
+.comunidade__cartao-corpo { display: flex; flex-direction: column; gap: var(--o-space-4); flex: 1; }
+.comunidade__quando { display: flex; flex-wrap: wrap; align-items: center; gap: var(--o-space-3) var(--o-space-4); }
+.comunidade__descricao { flex: 1; }
+.comunidade__local { display: flex; align-items: flex-start; gap: var(--o-space-3); }
+.comunidade__local > .o-icon { margin-top: 2px; }
+/* Onde o cartão é estreito, o botão passa à escala pequena da biblioteca. Com
+   a média, "Ver no Viral Agenda" partia em três linhas num cartão de 166 px e
+   o botão ficava com 73 px de alto — mais do que a fotografia que o encima.
+   Na pequena são duas linhas e 54. Mexem-se as variáveis do .o-btn e não se
+   junta a classe no JSX, para o desktop ficar como está. A letra fica a 14,
+   como a de todos os botões (até 22 de outubro de 2026 descia a 13, como a do
+   pequeno da biblioteca, e eram duas linhas e 52). */
+@media (max-width: 899px) {
+  .comunidade__accao {
+    --btn-h: var(--o-control-sm);
+    --btn-px: var(--o-space-5);
+    gap: var(--o-space-3);
+  }
+}
+/* O botão encosta ao fundo, para ficar à mesma altura em cartões de texto
+   desigual, e o rótulo parte para a linha de baixo em vez de sair pela borda.
+   A biblioteca põe `white-space: nowrap` e altura fixa em todos os botões, o
+   que está certo num botão de formulário e não num cartão de 166 px: "Ver no
+   Viral Agenda" pede 137 e tem 123. Cresce em altura, que é o que não corta. */
+.comunidade__accao {
+  margin-top: auto;
+  height: auto;
+  min-height: var(--btn-h);
+  padding-top: var(--o-space-4);
+  padding-bottom: var(--o-space-4);
+  white-space: normal;
+  line-height: var(--o-leading-snug);
+  text-align: center;
+}
+
+/* Capa: lugar da imagem, enquanto não há imagens. Leva a atmosfera, não uma
+   cor chapada, e o ícone diz do que se trata. */
+.comunidade__capa {
+  display: grid; place-items: center;
+  /* A imagem é o que faz o cartão parar o olho, por isso leva mais altura do
+     que o que se lhe dava. 3:2, como as fotografias que lá entram. */
+  aspect-ratio: 3 / 2;
+  height: auto;
+  color: var(--o-accent);
+  background:
+    radial-gradient(80% 120% at 12% 0%, var(--o-accent-soft) 0%, transparent 62%),
+    linear-gradient(140deg, var(--o-glass-bg-strong) 0%, var(--o-glass-bg-soft) 100%);
+  border-bottom: 1px solid var(--o-border-subtle);
+}
+/* Quando há cartaz, a capa é a fotografia. Altura igual à da capa com ícone,
+   para os cartões da fila ficarem todos ao mesmo nível.
+   Esbate-se ao chegar: o lugar já está reservado, por isso nada salta — só
+   deixa de estar vazio. Opacidade e mais nada, que isto é conteúdo. */
+.comunidade__capa--foto {
+  display: block;
+  padding: 0;
+  background: var(--o-bg-sunken);
+  overflow: hidden;
+}
+/* A imagem esbate-se sobre o marcador. Só opacidade, e só quando chega. */
+.comunidade__capa-imagem {
+  display: block;
+  width: 100%; height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity var(--o-dur-sheet) var(--o-ease-out);
+}
+.comunidade__capa-imagem[data-carregada] { opacity: 1; }
+
+.comunidade__capa--quente {
+  color: var(--o-lime-700);
+  background:
+    radial-gradient(80% 120% at 88% 0%, var(--o-lime-300) 0%, transparent 64%),
+    linear-gradient(140deg, var(--o-glass-bg-strong) 0%, var(--o-glass-bg-soft) 100%);
+}
+
+/* Receitas */
+.comunidade__preparacao {
+  display: flex; flex-direction: column; gap: var(--o-space-3);
+  padding-top: var(--o-space-5);
+  /* Escrevia 14 fixo, com o argumento de que uma receita se lê de pé e com as
+     mãos ocupadas. O argumento é bom e não chega: é texto corrido dentro de um
+     pop-up, que é o caso exacto da norma, e a instrução que está ao lado dela —
+     lida nas mesmas condições — já vai a 13 no telemóvel. Dois parágrafos com
+     dois tamanhos no mesmo ecrã lêem-se pior do que ambos a 13. */
+  font-size: var(--o-texto-apoio);
+  color: var(--o-text-secondary);
+  line-height: var(--o-leading-normal);
+}
+.comunidade__preparacao h4 { margin: var(--o-space-3) 0 0; }
+.comunidade__ingredientes,
+.comunidade__passos { margin: 0; padding-left: var(--o-space-7); display: flex; flex-direction: column; gap: var(--o-space-3); }
+/* Os títulos das secções vestem-se como o título da folha: negrito e a tinta.
+   A etiqueta em caixa alta da biblioteca nasce cinzenta porque costuma rotular
+   um valor ao lado; aqui abre uma secção, e uma secção é um título. */
+.receita__seccao { color: var(--o-text-primary); font-weight: var(--o-weight-bold); }
+.receita__bloco { display: flex; flex-direction: column; gap: var(--o-space-4); }
+/* A linha só aparece entre blocos, nunca antes do primeiro. */
+.receita__bloco + .receita__bloco {
+  margin-top: var(--o-space-6);
+  padding-top: var(--o-space-6);
+  border-top: 1px solid var(--o-border-strong);
+}
+/* O ingrediente troca o ponto por uma marca de lista: junta-se um a um antes
+   de se começar, e a marca diz isso melhor do que um ponto. A mesma para
+   todos — o sprite não tem comida, e repetir uma marca é honesto onde
+   inventar uma cenoura não era. */
+.comunidade__ingredientes { list-style: none; padding-left: 0; }
+.comunidade__ingredientes li { display: flex; align-items: flex-start; gap: var(--o-space-4); }
+.comunidade__ingredientes .o-icon { color: var(--o-accent); flex: none; margin-top: 2px; }
+
+/* ---------------------------------------------------------------------------
+   REMATE DA RECEITA  ·  vapor a subir
+   ----------------------------------------------------------------------------
+   Vai a seguir ao bloco da preparação, que é onde a receita acaba.
+   Desenha o RESULTADO e não o processo. Ferver, mexer ou temperar diriam "ainda
+   há coisa a andar" exatamente onde a receita acabou — que é o contrário de um
+   remate, e é também o que se lê como carregamento. Vapor a sair de um prato
+   diz "está na mesa, quente", que é a única frase que faz sentido a seguir ao
+   último passo, e a única em que a legenda confirma o desenho.
+   Desenhado de raiz e não com o ícone da cozinha do sprite: esse já traz vapor
+   parado, e vapor animado ao lado de vapor parado é dizer a mesma palavra duas
+   vezes; e um use do sprite é uma peça só, sem forma de lá pôr três fios a subir
+   em tempos diferentes. Mesma gramática, noutra grelha: 36 em vez de 24, mas
+   desenhada a 36 px, ou seja 1:1 — o traço sai a 1,6 px reais, igual aos ícones
+   ao lado. E o traço vem do .o-icon da biblioteca e não de atributos no SVG: se
+   a casa um dia revir o 1,6, esta peça acompanha em vez de ficar para trás.
+   ------------------------------------------------------------------------ */
+.receita__remate {
+  display: flex; align-items: center; gap: var(--o-space-4);
+  margin: 0;
+  padding-top: var(--o-space-7);
+}
+/* A matéria é fria e a luz é quente: o prato fica no cinzento recessivo e só o
+   vapor leva a madeira. São três fios de traço em 36 px, muito longe do oitavo
+   de quente que a casa permite.
+   O --o-highlight-text e não o --o-lime-700: o lime é o valor do tema claro e
+   não se redefine no escuro, onde ficaria castanho sobre fundo escuro. */
+.receita__vapor { display: block; width: 36px; height: 36px; color: var(--o-highlight-text); }
+.receita__vapor-prato { stroke: var(--o-text-tertiary); }
+
+/* Os três fios sobem e apagam-se, desencontrados.
+   Tem de ser keyframes — um ciclo não se faz com transição. A regra da casa
+   proíbe-os nas entradas, que é outro caso: aqui não há entrada, há respiração.
+   É o mesmo argumento do passos-radar, mais acima neste ficheiro.
+   Mesmo ciclo para os três, com um terço dele entre cada um. Foi a conta que
+   decidiu: com durações diferentes — 2800, 3200 e 3000 — as fases andam à
+   deriva umas em relação às outras, e mais cedo ou mais tarde cruzam-se no pior
+   sítio. Simulei 336 segundos de meio em meio milésimo: havia um instante em que
+   o fio mais visível dos três estava a 0,13 de opacidade, e o remate ficava um
+   prato vazio. Com o terço fixo isso não pode acontecer: a janela de opacidade
+   cheia ocupa metade do ciclo, meio é maior do que um terço, e portanto há
+   sempre pelo menos um fio lá dentro. O que se perdeu foi a deriva; o que se
+   ganhou foi nunca o desenho se desfazer. Sincronizados nunca ficam, que é o
+   que faria isto ler-se a máquina.
+   Os atrasos são negativos para a folha abrir com o vapor a meio caminho, e não
+   com três fios à espera da vez.
+   `linear` e não `--o-ease-out`: vapor a subir é movimento constante, e é o que
+   a tabela do motion.css manda para esse caso. Com o ease-out, a subida toda
+   acontecia nos primeiros 20 % e o fio ficava pendurado meio ciclo — lia-se um
+   soluço, não uma subida.
+   O ritmo pendura-se em classes e não no :nth-child: assim, reordenar os path
+   dentro do g deixa de partir o desencontro.
+   Só translate, que num filho de SVG não depende de origem. Quem acrescentar um
+   scale ou um rotate a estes fios precisa de transform-box: fill-box, senão
+   vê-os fugir para o canto do viewBox. */
+.receita__vapor-fio {
+  animation: receita-vapor 3000ms linear infinite;
+  animation-delay: -500ms;
+}
+.receita__vapor-fio--b { animation-delay: -1500ms; }
+.receita__vapor-fio--c { animation-delay: -2500ms; }
+
+@keyframes receita-vapor {
+  from { transform: translateY(3px); opacity: 0; }
+  20% { opacity: 0.95; }
+  70% { opacity: 0.95; }
+  to { transform: translateY(-7px); opacity: 0; }
+}
+
+/* MOVIMENTO REDUZIDO
+   O motion.css global corta a duração para 0,01 ms e as repetições para uma, e
+   o fio aterra no estado base, que aqui é o desenho em repouso. Escreve-se na
+   mesma: hoje está certo por acidente, e bastava alguém pôr uma opacidade de
+   repouso nos fios para o remate passar a desaparecer sem ninguém dar por isso.
+   Fica um prato quente inteiro, parado e legível.
+   O fim da folha no telemóvel não leva nada aqui: o corpo já reserva 64 px mais
+   a área segura, e somar-lhe o do remate abria um vazio. */
+@media (prefers-reduced-motion: reduce) {
+  .receita__vapor-fio { opacity: 1; transform: none; }
+}
+
+/* ---------------------------------------------------------------------------
+   MOVIMENTO REDUZIDO  ·  o que e da casca
+   ----------------------------------------------------------------------------
+   O motion.css anula a pressao do .o-pressable e do .o-btn. As ligações de
+   secção da casca têm pressão própria e ficavam de fora; a regra é daqui e não
+   da biblioteca, por isso vive aqui.
+   Ficavam de fora também peças da biblioteca: o cartão interactivo, que sobe
+   ao rato e encolhe ao toque, e a pressão que o motion.css dá aos segmentos, à
+   ordenação da tabela e às outras peças da mesma lista. O `*` do motion.css
+   tira o `transform` às transições, e por isso o salto não desaparecia —
+   passava a ser de golpe. As trancas ficam aqui, na camada da app, como as do
+   raio, e não no ficheiro da biblioteca, que volta atrás a cada sincronização;
+   o sítio delas, a prazo, é o motion.css de lá.
+   ------------------------------------------------------------------------ */
+@media (prefers-reduced-motion: reduce) {
+  .comunidade__acao:active { transform: none !important; }
+  .o-card--interactive:hover,
+  .o-card--interactive:active,
+  :is(.o-tab, .o-pagination__page, .o-segment__item, .o-table__sort,
+      .o-daterange__preset, .o-combobox__option, .o-listbox__option,
+      .o-multiselect__option, .o-menu__item, .o-sidebar__title,
+      .o-toolcall__head, .o-reasoning__trigger, .o-tree__row):active { transform: none !important; }
+}
+
+/* ---------------------------------------------------------------------------
+   OCORRÊNCIAS  ·  o que o residente levanta à gestão
+   ----------------------------------------------------------------------------
+   A lista é a mesma anatomia das reservas — ícone à esquerda, texto à direita,
+   seta discreta — porque é a mesma ideia: uma fila de coisas em que se toca
+   para ver mais. O que muda é o que lá vai escrito.
+   ------------------------------------------------------------------------ */
+/* O sítio fica sozinho na sua linha e a data desce para a de baixo.
+   São duas coisas de natureza diferente — uma diz onde, a outra diz quando — e
+   lado a lado liam-se como uma morada comprida. A base de 100 % é o que empurra
+   o resto para baixo sem partir a fila em coluna: a data e as marcas continuam
+   juntas na segunda linha enquanto houver largura. */
+.ocorrencia .ocorrencia__meta > span:first-child { flex-basis: 100%; }
+/* "Recebida" leva o mesmo lilás das etiquetas do Início, e não o --o-blue-300
+   da biblioteca. É o mesmo tom mas mais fundo, e ter dois liláses a dizer
+   "etiqueta" em ecrãs que se percorrem um a seguir ao outro faz duvidar se
+   querem dizer coisas diferentes. O mais claro ainda lê melhor: tinta sobre ele
+   dá 13,3:1, contra 6,9:1 no outro. */
+.ocorrencia .o-badge--info,
+.ficha__estado .o-badge--info { background: var(--o-atm-blush); }
+.ocorrencia .residente__nome { text-align: left; }
+/* "Respondida" vai a acento porque é o que decide se se abre a ficha agora ou
+   se fica para depois — o resto da linha é contexto. */
+.ocorrencia__respondida { color: var(--o-accent-text); font-weight: var(--o-weight-medium); }
+.ocorrencia__respondida .o-icon { color: currentColor; }
+
+/* A ficha, só de leitura. */
+.ficha { gap: var(--o-space-6); }
+/* Uma linha: o contexto à esquerda, o estado à direita. A etiqueta não encolhe
+   e não quebra — se não couber tudo, quem quebra é o texto, que sabe fazê-lo. */
+.ficha__estado {
+  display: flex; align-items: center;
+  /* `nowrap` de propósito: a etiqueta nunca desce para uma linha só dela. Num
+     ecrã estreito quem quebra é o texto — o sítio passa para cima e a data para
+     baixo — e a etiqueta fica ao lado dos dois, encostada à direita. */
+  flex-wrap: nowrap;
+  gap: var(--o-space-5);
+}
+.ficha__estado .ocorrencia__meta { flex: 1 1 auto; min-width: 0; }
+.ficha__estado > .o-badge { flex: none; margin-left: auto; }
+/* `pre-line` guarda as mudanças de linha de quem escreveu: um relato de uma
+   avaria vem muitas vezes em parágrafos curtos, e juntá-los tira-lhe o fio. */
+.ficha__texto { white-space: pre-line; color: var(--o-text-primary); margin: 0; }
+
+.ficha__fotos { display: flex; flex-wrap: wrap; gap: var(--o-space-4); }
+.ficha__foto {
+  width: 96px; height: 96px; object-fit: cover;
+  border-radius: var(--o-radius-md); border: 1px solid var(--o-border);
+}
+/* A resposta da gestão é outra voz e tem de se ver que é: fundo firme, filete
+   de acento à esquerda, como uma citação. Sem isto lia-se como continuação do
+   que o próprio escreveu. */
+.ficha__resposta {
+  display: flex; flex-direction: column; gap: var(--o-space-3);
+  padding: var(--o-space-5) var(--o-space-6);
+  border-radius: var(--o-radius-md);
+  border-left: 3px solid var(--o-accent);
+  background: var(--o-white);
+}
+.ficha__resposta p { margin: 0; }
+/* Eliminar fica do outro lado do rodapé, longe do botão que se carrega sem
+   pensar. É o `--danger-quiet` da biblioteca: destrutivo não quer dizer
+   vermelho cheio a pedir para lhe tocarem. */
+.ficha__eliminar { margin-right: auto; }
+/* A confirmação ocupa a linha toda por cima dos botões: ao lado deles, num
+   telemóvel, espremia-os até não caberem. */
+
+/* O formulário que levanta uma ocorrência. */
+.levantar { gap: var(--o-space-7); }
+/* O aviso de que a gestão já mexeu nesta ocorrência. Não tranca nada —
+   corrigir continua a poder fazer-se —, diz o que acontece se se fizer. */
+
+.levantar__tipos { display: flex; flex-direction: column; gap: var(--o-space-4); }
+.levantar__pilulas { display: flex; flex-wrap: wrap; gap: var(--o-space-3); }
+
+/* ---------------------------------------------------------------------------
+   CONTA  ·  o que se deve, o que se pagou, o que diz o contrato
+   ----------------------------------------------------------------------------
+   O mês corrente leva o cartão de tinta, como o Status no Início: é o número
+   que se vem cá ver e o único que ainda pode mudar. Os meses anteriores são
+   uma fila igual às outras filas da app, e o contrato é a mesma lista de
+   definição do cartão do Início — rótulo à esquerda, valor à direita, que é a
+   única exceção ao alinhamento à esquerda e só porque o da direita é valor.
+   ------------------------------------------------------------------------ */
+/* O cartão do mês veste-se pelo Status do Início, que é o outro cartão de tinta
+   da app: mesmo respiro de 32, mesmo vao de 12 entre linhas, e os rótulos e os
+   valores à medida do corpo. Dois cartões de tinta com medidas diferentes
+   notam-se logo, que se vêem um a seguir ao outro em dois toques. */
+.conta__mes .o-card__body { gap: var(--o-space-4); padding: var(--o-space-9); }
+.conta__valor {
+  display: flex; align-items: center; flex-wrap: wrap;
+  gap: var(--o-space-3) var(--o-space-5);
+}
+/* A etiqueta encosta à direita, como em toda a app: na fila das reservas, na
+   das ocorrências e nas linhas do Status. Colada ao número, a distância até ela
+   mudava com a quantidade de dígitos, e aqui alinha com a coluna dos valores
+   das rubricas que estão logo por baixo. */
+.conta__valor .o-badge { margin-left: auto; flex: none; }
+/* O valor é o assunto do cartão, e mesmo assim não passa dos 22: é o tecto de
+   todos os números da app, desde 6 de outubro de 2026 (ver ESCALA-DE-TEXTO.md).
+   Esteve a 28, o tamanho do título da página, e um número tão grande como o
+   título passava a competir com ele. Tabular, como todos os números da casa:
+   assim as colunas dos meses alinham entre si. */
+.conta__valor strong {
+  font-size: var(--o-text-2xl);
+  font-weight: var(--o-weight-bold);
+  letter-spacing: var(--o-tracking-tight);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--o-leading-tight);
+}
+/* O desdobramento dentro do cartão de tinta: três linhas de rótulo e valor,
+   que são a conta de como se chega ao número grande. Separadas dele por um
+   fio, que o total é o resultado e estas são as parcelas. */
+.conta__rubricas {
+  display: flex; flex-direction: column; gap: var(--o-space-5);
+  margin: var(--o-space-2) 0 0;
+  padding-top: var(--o-space-6);
+  /* O filete que separa o total das parcelas é o único fio destes cartões, e
+     tem de se ver: em tinta i700 lia-se como uma falha do ecrã. */
+  border-top: 1px solid var(--o-border-strong);
+}
+.conta__rubricas > div {
+  display: flex; align-items: baseline; justify-content: space-between;
+  gap: var(--o-space-5);
+}
+/* As mesmas medidas do .residente__linha do Status: rótulo a 14 em peso
+   normal, valor a 14 em semibold. É a única excepção ao alinhamento à esquerda
+   da casa, e só porque o da direita é valor. */
+/* As três listas de rótulo e valor da app — esta, a dos consumos e a do estado
+   — são a mesma relação vista em três ecrãs, e passam todas pelo token de apoio.
+   Escreviam 14 fixo, e no telemóvel ficavam maiores do que o texto que têm ao
+   lado: dentro de um cartão, apoio é 13 no telemóvel, mesmo quando o cartão é de
+   tinta. */
+.conta__rubricas dt { font-size: var(--o-texto-apoio); color: var(--o-ink-150); }
+.conta__rubricas dd {
+  margin: 0;
+  font-size: var(--o-texto-apoio);
+  font-weight: var(--o-weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+/* Na ficha do contrato, o total separa-se das três parcelas que o formam. */
+.conta__total {
+  border-top: 1px solid var(--o-border);
+  padding-top: var(--o-space-5);
+  margin-top: var(--o-space-2);
+}
+/* O ícone traz ar próprio dentro da sua caixa: com o mesmo padding dos dois
+   lados, a esquerda parece mais folgada do que a direita. Seis pixéis a mais
+   à direita equilibram o que o olho vê, que não é o que a régua mede. */
+.conta__accao {
+  align-self: flex-start;
+  margin-top: var(--o-space-3);
+  padding-right: calc(var(--btn-px) + var(--o-space-5));
+}
+/* A faixa da biblioteca nasce a direito, para atravessar uma página de lado a
+   lado. Aqui vive no meio de cartões e acompanha a forma deles. */
+.conta__aviso { border-radius: var(--o-shape-card); align-items: flex-start; }
+.conta__aviso .o-icon { margin-top: 2px; }
+/* O cabeçalho de um ano, na lista das rendas. Um contrato que se arrasta faz
+   sessenta linhas, e ninguém vem cá ver sessenta: agrupam-se por ano, abre o
+   mais recente e os outros ficam à espera de quem os queira. O total do ano vai
+   no cabeçalho, que é o número que se procura quando se vem cá por causa do IRS.
+
+   É um botão e não um cartão: não abre nada, só revela o que está por baixo,
+   e por isso não leva aro nem sombra. O gesto é o da pressão, que a casa dá a
+   tudo o que se toca. */
+.conta__ano-cabeca,
+.conta__seccao-cabeca {
+  display: flex; align-items: baseline; gap: var(--o-space-5);
+  width: 100%;
+  padding: var(--o-space-4) 0;
+  background: none; border: 0; cursor: pointer;
+  text-align: left;
+  color: inherit;
+  transition: transform var(--o-dur-press) var(--o-ease-out);
+}
+.conta__ano-cabeca:active { transform: scale(0.99); }
+.conta__ano-cabeca:focus-visible { outline: 2px solid var(--o-focus-ring); outline-offset: 2px; }
+.conta__ano-nome {
+  font-size: var(--o-text-lg);
+  font-weight: var(--o-weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+.conta__ano-cabeca .residente__seta { margin-left: auto; align-self: center; }
+@media (hover: hover) and (pointer: fine) {
+  .conta__ano-cabeca:hover .conta__ano-nome,
+  .conta__seccao-cabeca:hover .o-overline { color: var(--o-accent); }
+}
+/* O cabeçalho de uma secção que se dobra usa a mesma mecânica do cabeçalho do
+   ano, mas mantém o título em etiqueta: é título de secção e não de grupo, e
+   dar-lhe os 16 px do ano era pô-lo a competir com a secção de baixo. Sem o
+   padding de cima, que a secção já vem separada da anterior. */
+.conta__seccao-cabeca { padding-top: 0; }
+
+/* "Ver recibo", no fim da linha do mês. Não é um botão dentro do cartão — o
+   cartão inteiro continua a ser o alvo, como manda a regra da casa — é o rótulo
+   do que o cartão faz, escrito onde antes só estava a seta. A seta dizia que
+   abria alguma coisa; a palavra diz o quê.
+   No telemóvel fica só a seta: a linha já leva o mês, o valor, a data e a
+   etiqueta de estado, e mais duas palavras espremiam o nome do mês. */
+.conta__ver {
+  display: none;
+  align-items: center;
+  gap: var(--o-space-2);
+  flex: none;
+  color: var(--o-accent);
+  font-weight: var(--o-weight-medium);
+  white-space: nowrap;
+}
+.conta__ver .o-icon { flex: none; }
+@media (min-width: 560px) {
+  .conta__ver { display: inline-flex; }
+  /* Largura fixa, e é o que põe as etiquetas de estado em coluna. O rótulo muda
+     de mês para mês — "Ver recibo", "Ver comprovativo", "Ver detalhe" — e, a
+     medir cada um o seu, empurrava a etiqueta para um sítio diferente em cada
+     linha. Numa lista, o que salta à vista é o desalinho e não a palavra.
+     A medida é a do rótulo mais comprido, em `ch`, para acompanhar a fonte. */
+  .conta__linha .conta__ver {
+    min-width: 17ch;
+    justify-content: flex-start;
+  }
+}
+/* No telemóvel não cabe no fim da linha, e por isso passa para baixo do texto,
+   alinhado com ele — a margem é a largura do azulejo mais o vão. A data sai,
+   que era o que menos se procurava, e a palavra fica: num ecrã em que o alvo é
+   o dedo, dizer o que acontece ao tocar vale mais do que uma seta de 16 px. */
+@media (max-width: 559px) {
+  /* `row-gap: 0` porque o vão da fila é de 12 e aqui não é uma fila: é a linha
+     a seguir ao texto, e a distância é a mesma que separa o valor do nome do
+     mês — dois píxeis. */
+  .conta__linha .residente__item { flex-wrap: wrap; row-gap: 0; }
+  .conta__linha .conta__data { display: none; }
+  .conta__linha .conta__ver {
+    display: inline-flex;
+    flex-basis: 100%;
+    margin-left: calc(48px + var(--o-space-5));
+    margin-top: 2px;
+  }
+}
+
+/* O valor é o que se procura na linha, e por isso leva o peso e a tinta cheia
+   no meio de uma legenda que é secundária. O tamanho é o do texto de apoio, como
+   o valor à direita das outras listas (`.quartos__valor`, `.despesa__valor`):
+   nos Consumos vai sozinho à direita da linha, e sem ele ficava nos 14 do cartão
+   também no telemóvel. */
+.conta__montante {
+  font-size: var(--o-texto-apoio);
+  color: var(--o-text-primary);
+  font-weight: var(--o-weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+.conta__resto { color: var(--o-text-tertiary); }
+
+/* Uma nota logo a seguir a uma lista de definição é outro assunto, não é a
+   última linha dela: precisa de mais respiro por cima do que o vão que separa
+   duas linhas da lista. */
+
+/* Os campos próprios de um documento — número, classe, validade, entidade.
+   Ficam na linha, e não dentro do ficheiro, porque é por eles que se confirma
+   um certificado sem o abrir. Quebram para baixo quando não cabem: são
+   metadados e não têm de caber todos na mesma linha. */
+.documento__campos {
+  display: flex; flex-wrap: wrap;
+  gap: 0 var(--o-space-6);
+  margin-top: 2px;
+}
+.documento__campo strong {
+  color: var(--o-text-primary);
+  font-weight: var(--o-weight-semibold);
+}
+
+/* ---------------------------------------------------------------------------
+   COMO PAGAR  ·  a folha da transferência
+   ----------------------------------------------------------------------------
+   Quatro linhas e um botão de copiar em cada uma. Ninguém transcreve um IBAN à
+   mão sem enganar um dígito, e uma referência mal escrita é uma renda que entra
+   sem dono.
+   ------------------------------------------------------------------------ */
+.pagar__intro { margin: 0; color: var(--o-text-secondary); }
+.pagar__dados { display: flex; flex-direction: column; gap: var(--o-space-4); margin: 0; }
+.pagar__linha {
+  display: flex; flex-direction: column; gap: 2px;
+  padding: var(--o-space-5) var(--o-space-6);
+  border-radius: var(--o-radius-md);
+  background: var(--o-white);
+}
+.pagar__linha dd {
+  display: flex; align-items: center; gap: var(--o-space-5);
+  margin: 0; min-width: 0;
+}
+.pagar__valor {
+  min-width: 0;
+  font-weight: var(--o-weight-medium);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.pagar__copiar { margin-left: auto; flex: none; }
+
+/* ---------------------------------------------------------------------------
+   CONSUMOS  ·  a conta do acerto e as facturas que a fazem
+   ------------------------------------------------------------------------ */
+.consumos__conta {
+  display: flex; flex-direction: column; gap: var(--o-space-5);
+  margin: 0;
+  padding: var(--o-space-6) var(--o-space-7);
+  border-radius: var(--o-radius-md);
+  background: var(--o-white);
+}
+.consumos__linha {
+  display: flex; align-items: baseline; justify-content: space-between;
+  gap: var(--o-space-5);
+}
+.consumos__linha dt { font-size: var(--o-texto-apoio); color: var(--o-text-secondary); }
+.consumos__linha dd {
+  margin: 0; font-size: var(--o-texto-apoio); font-variant-numeric: tabular-nums;
+}
+/* O que passou do plafond é o resultado da conta de cima: separa-se dela. */
+.consumos__linha.is-forte {
+  padding-top: var(--o-space-5);
+  border-top: 1px solid var(--o-border);
+}
+.consumos__linha.is-forte dd { font-weight: var(--o-weight-semibold); }
+/* E a parte de quem está a ler é o que veio cá ver. */
+.consumos__linha.is-minha dt { color: var(--o-text-primary); font-weight: var(--o-weight-medium); }
+.consumos__linha.is-minha dd {
+  color: var(--o-accent-text);
+  font-weight: var(--o-weight-bold);
+}
+
+/* O valor à direita de uma linha, com o tamanho do texto de apoio, como os das
+   outras listas. */
+.consumos__valor {
+  flex: none;
+  font-size: var(--o-texto-apoio);
+  font-weight: var(--o-weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+/* O painel do sino quando não há nada: o vazio também é informação, e sem esta
+   linha quem o abre fica sem saber se não há nada ou se a app se enganou. */
+.sino__vazio { margin: 0; padding: var(--o-space-4) var(--o-space-5) var(--o-space-5); }
+
+/* ---------------------------------------------------------------------------
+   INSTRUÇÕES  ·  como se fazem as coisas na casa
+   ------------------------------------------------------------------------ */
+/* O palco é a caixa onde o vídeo cabe, e não o vídeo. A separação existe por
+   causa do vídeo ao alto, que é o caso comum e não a excepção: quem filma a
+   máquina de lavar filma com o telemóvel na mão, e o telemóvel na mão está
+   ao alto. Um 9:16 esticado à largura da folha dava 967 px de altura num
+   diálogo de 544 de largo — uma torre, com o texto empurrado para fora do ecrã.
+
+   A proporção vem do ficheiro, escrita em linha pelo componente. O tecto de
+   altura corta-a quando ela é alta de mais, e aí o palco deixa de ter a forma
+   do vídeo: fica largo e baixo, e o vídeo encosta em cima e em baixo com tinta
+   de cada lado. É o que um telemóvel faz com um vídeo ao baixo, ao contrário,
+   e não precisa de se explicar a ninguém.
+
+   Fundo de tinta também por baixo do leitor: enquanto o vídeo carrega, o que
+   se vê é escuro e não um rectângulo branco a piscar. A largura e o canto
+   decidem-se no bloco dos painéis sangrados, no fim do ficheiro. */
+.instrucao__palco {
+  /* O vídeo vai posicionado por dentro, e não é detalhe. Com o palco em grelha
+     e o vídeo a `height: 100%`, a linha da grelha era `auto`: crescia até ao
+     conteúdo, e a percentagem do vídeo passava a resolver contra a linha que o
+     próprio vídeo tinha esticado. Um ciclo. Media-se um palco de 369 px com um
+     vídeo de 975 lá dentro, cortado pelo `overflow`: via-se o meio da imagem e
+     mais nada. Em absoluto, o bloco que contém o vídeo é a caixa do palco, que
+     tem altura definida nos dois casos, e o ciclo desaparece. */
+  position: relative;
+  overflow: hidden;
+  background: var(--o-ink-900);
+  aspect-ratio: var(--proporcao, 16 / 9);
+}
+/* Ao alto o palco não sangra, e é a folha que encolhe até à largura dele — a
+   regra está já a seguir, em `.folha--retrato`. Sangrar um 9:16 dava 201 px de
+   imagem numa faixa de 532, com 62 % de tinta morta de cada lado: o
+   sangramento foi pedido para o 16:9, onde havia goteiras a desperdiçar
+   largura, e ao alto produzia exactamente o defeito que veio corrigir.
+   Aqui o vídeo comporta-se como conteúdo comum — margens do costume, raio de
+   cartão — e quem se ajusta a ele é o diálogo. */
+.instrucao__palco[data-ao-alto] {
+  margin-inline: 0;
+  border-radius: var(--o-shape-card);
+}
+/* `contain` e não `cover`: uma instrução mostra onde fica um botão, e cortar a
+   imagem para encher a caixa pode cortar precisamente o botão. */
+/* A `iframe` do YouTube ou do Vimeo põe-se no palco como o nosso leitor se
+   põe: em absoluto, a encher a caixa. Sem `object-fit`, que numa `iframe` não
+   faz nada — quem trata da moldura preta lá dentro é o leitor deles, e trata
+   melhor do que nós, porque sabe a proporção verdadeira do ficheiro. */
+.instrucao__embutido {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+}
+.instrucao__video {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+/* A linha que diz quanto tempo leva, ou para onde leva. Vai com ícone, como as
+   outras linhas de metadados da app. */
+.instrucao__fonte { display: inline-flex; align-items: flex-start; gap: var(--o-space-3); }
+.instrucao__fonte .o-icon { color: var(--o-text-tertiary); flex: none; margin-top: 2px; }
+
+/* ===========================================================================
+   NORMA · A NOTA
+   ----------------------------------------------------------------------------
+   Uma nota é a frase pequena que explica, avisa ou dá a proveniência do que
+   está por cima dela. **É o único texto da app que fica nos 12 px**, e é o único
+   porque é a única coisa que é mesmo secundária: quem ler o ecrã sem a ler não
+   perde nada de essencial.
+
+   Escreve-se com o componente `<Nota>`, nunca à mão. Havia seis classes a fazer
+   isto — `conta__nota`, `documentos__aviso`, `consumos__regra`, `ficha__aviso`,
+   `levantar__aviso`, `marcar__nota` — com tamanhos, espaçamentos e ícones
+   diferentes, e metade delas sem ícone nenhum. Uma nota sem símbolo à frente não
+   se lê como nota: lê-se como uma frase que sobrou.
+
+   Três coisas ficam fixas e não se negoceiam por página:
+   · **12 px**, em qualquer contexto — dentro de cartão, dentro de pop-up, solta;
+   · **ícone sempre**, alinhado pelo topo com a primeira linha;
+   · **o mesmo afastamento** do que a nota explica, em toda a app.
+
+   Esse afastamento é `--o-nota-acima` e sobrepõe-se ao vão do contentor: quando
+   a nota vive dentro de uma pilha, a margem negativa desconta o vão da pilha
+   para o resultado ser o mesmo dos dois lados. Sem isto, a mesma nota ficava a
+   12 px do que explica numa página e a 20 noutra, consoante a pilha onde
+   calhasse.
+   ======================================================================== */
+.nota {
+  /* O afastamento entre a nota e o que ela explica, igual em toda a app. Um
+     pouco mais do que o vão de uma pilha (12) porque a nota é uma mudança de
+     registo — sai-se do conteúdo e entra-se no comentário — e essa mudança
+     quer-se vista antes de se ler. */
+  --o-nota-acima: var(--o-space-6);
+  /* Entre duas notas seguidas, menos: são do mesmo bloco de comentário e não
+     duas coisas diferentes. */
+  --o-nota-entre: var(--o-space-4);
+  display: flex;
+  align-items: flex-start;
+  gap: var(--o-space-3);
+  margin-bottom: 0;
+  font-size: var(--o-text-xs);
+  line-height: var(--o-leading-normal);
+  color: var(--o-text-secondary);
+}
+.nota .o-icon { flex: none; margin-top: 1px; color: var(--o-text-tertiary); }
+/* O texto vai num filho próprio e não solto ao lado do ícone: assim a segunda
+   linha alinha por baixo da primeira, e não por baixo do símbolo. */
+.nota__texto { min-width: 0; font-size: inherit; }
+/* O afastamento é o mesmo venha a nota de onde vier. Dentro de uma pilha, o
+   vão dela já afasta — desconta-se, para não somar dois espaçamentos. */
+/* O afastamento é sempre o mesmo, esteja a nota onde estiver, e é isso que
+   obriga a descontar o vão do contentor — senão somam-se dois espaçamentos e a
+   mesma nota fica a 16 px do que explica numa página, a 28 noutra e a 40 numa
+   terceira. É o tipo de diferença que ninguém aponta e toda a gente sente.
+
+   **Cada contentor declara o vão que já dá**, em vez de esta regra andar a
+   enumerar contentores. Tentei a lista primeiro e falhou ao terceiro: faltava
+   a `.conteudo`, que tem 24 de vão, e a nota dos consumos ficava a 40. Uma
+   lista está sempre a um contentor de distância de estar errada. Com a
+   variável, um contentor novo declara-a uma vez e todas as notas lá dentro
+   ficam certas, incluindo as que ainda não existem. Quem esquecer, falha para
+   o lado seguro: a nota fica com ar a mais, e vê-se. */
+.o-stack,
+.o-card__body { --o-vao-do-pai: var(--o-space-5); }
+.conteudo { --o-vao-do-pai: var(--o-space-8); }
+/* O rodapé do gráfico não tem vão próprio, mas a sua distância ao gráfico já é
+   dada pelo vão da moldura — declara-o por ela, para a nota não somar o seu por
+   cima. */
+.grafico__rodape { --o-vao-do-pai: var(--o-space-6); }
+/* O corpo de um pop-up não tem vão: os filhos seguem-se em bloco. Sem isto
+   herdava o da `.conteudo` (24), porque a folha vive dentro da página, e a nota
+   que lá estivesse solta — a da reserva que já passou — ficava com 16 − 24 =
+   −8 px de margem e subia para dentro do painel branco que explicava. As
+   folhas que embrulham o conteúdo numa `.o-stack` declaram o vão dela por cima
+   deste, e ficam como estavam. */
+.o-modal__body { --o-vao-do-pai: 0px; }
+
+.nota { margin-top: calc(var(--o-nota-acima) - var(--o-vao-do-pai, 0px)); }
+.nota + .nota { margin-top: calc(var(--o-nota-entre) - var(--o-vao-do-pai, 0px)); }
+
+/* Os dois tons. A cor nunca vai sozinha: o texto diz sempre o que se passa. */
+.nota--aviso { color: var(--o-lime-700); }
+.nota--aviso .o-icon { color: var(--o-lime-600); }
+.nota--alerta { color: var(--o-danger-text); }
+.nota--alerta .o-icon { color: var(--o-danger-text); }
+
+/* ===========================================================================
+   NORMA · O TEXTO DE APOIO DENTRO DE UM CARTÃO
+   ----------------------------------------------------------------------------
+   **Todo o texto de apoio que viva dentro de um cartão lê-se a 14 px no
+   desktop e a 13 px no telemóvel.** Vale para a app inteira e não só para o
+   lado do residente: cartões de lista, cartões de carrossel, cartões de
+   gráfico, cartões do lado da gestão quando existirem.
+
+   A `.o-caption` da biblioteca vale 12, e continua a valer onde é mesmo
+   legenda — numa nota de rodapé, por baixo de um campo, ao lado de uma escolha.
+   Dentro de um cartão não é legenda: é o conteúdo. A quem reservou, a que
+   horas, de que cláusula é o documento, quanto tempo dura o vídeo — é por causa
+   disso que se abre o cartão, e a 12 px estava a pedir desculpa por existir.
+   Os 13 do telemóvel não são um arredondamento: uma coluna de texto estreita
+   enche-se depressa, e o píxel que sai do corpo poupa uma linha inteira em cada
+   parágrafo.
+
+   **O que fica de fora, e porquê.** A lei dos gráficos do CLAUDE.md fixa os
+   eixos a 11 px, e as etiquetas em caixa alta a 11 com peso 600. Nenhuma dessas
+   usa `.o-caption` — `.coluna__eixo`, `.grafico__legenda-item` e `.o-overline`
+   escrevem o tamanho directamente — e por isso esta norma não lhes toca. É de
+   propósito: um rótulo de eixo a 14 deixa de ser régua e passa a ser texto, e
+   um gráfico com quatro tamanhos de letra deixa de ter hierarquia nenhuma.
+   Também não toca nos pop-ups, que não são cartões.
+   ======================================================================== */
+/* A norma é um **token** e não uma lista de classes, e isso veio de um
+   varrimento: procurei texto dentro de cartões em todas as páginas e encontrei
+   quatro sítios a 13 px que a regra não apanhava, porque não usam `.o-caption`
+   — o "Ver recibo" das rendas, a etiqueta da zona no gráfico, e o nome e o
+   valor de cada pista. Uma norma que depende de uma classe única falha sempre
+   no quinto caso. Assim, qualquer texto de apoio dentro de um cartão escreve
+   `font-size: var(--o-texto-apoio)` e está conforme, agora e daqui a um ano.
+   O valor por omissão é para quando a mesma classe aparece fora de um cartão. */
+/* O token vive na raiz e não nos cartões, porque há texto de apoio que não
+   está dentro de nenhum: os links de secção — "Ver todas", "Ver a procura dos
+   espaços" — vivem entre cartões e seguem a mesma escala. Declarado na raiz,
+   qualquer classe o pode usar esteja onde estiver. */
+:root { --o-texto-apoio: var(--o-text-md); }
+/* O degrau abaixo da escala, para o único caso que o pede. Não se generaliza:
+   quem o quiser usar noutro sítio escreve primeiro a linha na tabela de
+   excepções do `ESCALA-DE-TEXTO.md`. */
+:root { --o-texto-micro: 0.625rem; } /* 10px */
+@media (max-width: 640px) {
+  :root { --o-texto-apoio: var(--o-text-sm); }
+}
+.o-card .o-caption,
+.o-card .o-body-sm,
+.o-modal .o-caption,
+.o-modal .o-body-sm,
+.conta__ver,
+.grafico__etiqueta,
+.pista__rotulo,
+.pista__leitura,
+/* Os links que levam de uma secção para a página dela. Estão fora dos cartões
+   mas são do mesmo registo, e a 14 fixos ficavam maiores do que o conteúdo que
+   anunciam, no telemóvel. */
+.comunidade__acao,
+.residente__atalho,
+/* Os componentes de formulário da biblioteca, dentro de um pop-up. Vinham com
+   a sua própria escala — 13 na etiqueta, 12 na dica, 13 no subtítulo do modal —
+   e essa escala é de 12 px, que é o tamanho que esta app deixou de usar para
+   conteúdo. Não se toca no `components.css`, que é a fonte: trazem-se para a
+   norma a partir daqui. */
+.o-modal__sub,
+.o-field__label,
+.o-field__hint,
+.o-field__error,
+/* O contador de um campo ("0/70") e o "opcional", ao fim de uma etiqueta, que
+   usam a mesma classe: a biblioteca escrevia-os a 11, mais pequenos do que a
+   etiqueta da mesma linha. São texto de apoio do campo. */
+.o-field__count,
+.o-dropzone__title,
+.o-dropzone__hint,
+/* O nome de um ficheiro escolhido, e o tamanho e a duração por baixo dele: os
+   dois no mesmo tamanho, para a segunda linha não ficar maior do que a primeira. */
+.o-modal .o-file__name,
+.o-modal .o-file__meta,
+/* O rótulo de uma caixa de escolha e a linha que o explica: o segundo já cá
+   estava e o primeiro não, o que deixava as duas linhas da mesma caixa com dois
+   tamanhos no telemóvel. Não é rótulo de controlo no sentido da excepção — o
+   alvo é a caixa, o texto é o que se lê. */
+.o-choice__text,
+.o-choice__desc,
+/* E o parágrafo de texto corrido dentro de um pop-up. O `.o-body` da biblioteca
+   nasce a 16 — é o corpo de leitura de uma página de texto — e num pop-up de
+   dois parágrafos ficava maior do que tudo o que tem à volta, título incluído a
+   partir do telemóvel. A norma diz 14 e 13 para o que se lê dentro de um
+   pop-up, e isto é o que mais se lê lá dentro. */
+.o-modal .o-body {
+  font-size: var(--o-texto-apoio);
+}
+/* E em Exo, como tudo: a biblioteca punha o contador em letra mono. */
+.o-field__count { font-family: inherit; }
+
+/* OS BOTÕES · 14 px em todos os tamanhos.
+   A norma dá 14 ao rótulo de um botão e de um segmento (ESCALA-DE-TEXTO.md,
+   "Rótulos de controlo"), e a biblioteca escrevia 13 no pequeno e 16 no grande.
+   O mapa da app mediu-os a 22 de outubro de 2026: 71 botões pequenos a 13 em 15
+   ecrãs da gestão ("Editar", "Copiar IBAN", "Acrescentar quarto"), e os grandes
+   a 16 nas páginas de entrada, ao lado de campos a 14. Muda só a letra: a altura
+   e o recuo de cada tamanho ficam os da biblioteca. */
+.o-btn--sm,
+.o-btn--lg { --btn-fs: var(--o-text-md); }
+
+/* LEGENDA DE VALOR · 12 px, nos dois tamanhos de ecrã.
+   O pormenor colado a uma etiqueta de estado, a uma data ou a um número, que
+   diz quando, há quanto tempo, quanto falta ou quanto soma: "há 28 dias" por
+   baixo de "Em atraso", "faltam 25 dias" por baixo de uma data, a hora ao lado
+   do dia de um evento, "12 meses · 5 400 €" ao lado de um ano. Fica ao tamanho
+   da etiqueta que acompanha, e não ao do texto de apoio: a 14 empatava com o
+   valor que qualifica e lia-se como uma segunda informação ao mesmo nível.
+   Decisão do Bruno a 6 de outubro de 2026, escrita no ESCALA-DE-TEXTO.md.
+   As segundas linhas que descrevem um item — "Barreiro T4 · Marta Silva" —
+   não são legendas de valor: são texto de apoio, e ficam no token.
+   Três classes de peso, para vencer as normas do cartão, do pop-up e da
+   tabela sem `!important`, venha antes ou depois delas. */
+:is(.conteudo, .o-modal) .o-caption.legenda-de-valor { font-size: var(--o-text-xs); }
+
+/* AVISO ÂMBAR · letra branca sobre o âmbar escuro.
+   A biblioteca põe o aviso em âmbar médio (#B07A22) com letra de tinta. O Bruno
+   pediu a letra a branco, que lê melhor ali, e pediu bem — mas o branco sobre
+   aquele âmbar dá 3,5:1, abaixo dos 4,5 que o texto a 14 pede. O fundo desce
+   por isso um degrau, para o âmbar da própria letra de aviso (#8A5E12): fica
+   âmbar, e o branco da marca passa a 5,4:1.
+   As duas cores são da paleta e não dos papéis, de propósito: no modo escuro o
+   `--o-text-inverse` passa a tinta e o `--o-warning` aclara, e o aviso ficava
+   com letra escura sobre âmbar claro, que é o contrário do que se pediu. */
+.o-banner--warning {
+  background: var(--o-amber-700);
+  color: var(--o-ink-025);
+}
+
+/* ---------------------------------------------------------------------------
+   DIVISÓRIA DE ASSUNTO
+   ----------------------------------------------------------------------------
+   Uma etiqueta com um fio a correr até ao fim da linha. Serve quando uma página
+   tem mais do que um assunto e os assuntos não se comparam entre si — na
+   Utilização, tempo de espaços comuns em percentagem ao longo de oito semanas, e
+   euros de água e luz ao longo de um ano. Dois cartões seguidos sem nada pelo
+   meio convidam a comparar o que não se compara.
+
+   Leva o fio a `--o-border-strong` e não ao subtil: a divisória é para se ver,
+   que é o trabalho dela. */
+.divisoria {
+  display: flex;
+  align-items: center;
+  gap: var(--o-space-5);
+  margin: var(--o-space-6) 0 0;
+}
+.divisoria::after {
+  content: "";
+  flex: 1 1 auto;
+  height: 1px;
+  background: var(--o-border-strong);
+}
+/* A primeira não precisa de afastamento: vem logo a seguir ao cabeçalho da
+   página, que já tem o seu. */
+.divisoria:first-of-type { margin-top: 0; }
+
+/* ===========================================================================
+   NORMA · O RAIO DOS CONTROLOS
+   ----------------------------------------------------------------------------
+   **Botões e campos levam 10 px de raio, e não pílula.** Vale para toda a app,
+   nos dois lados do produto.
+
+   A biblioteca traz `--o-shape-control: var(--o-radius-full)`, e o `CLAUDE.md`
+   dizia "controlo e botão em pílula". Deixa de dizer: a pílula é uma forma que
+   fala alto, e numa app com um formulário de cinco campos, três segmentos e
+   dois botões por ecrã, o que se vê primeiro são os cantos. Com 10 px — o mesmo
+   que a caixa de escrever do Grupo já tinha, por ser multilinha — os controlos
+   assentam e o que sobressai passa a ser o conteúdo.
+
+   **Não se mexe no `tokens.css`**, que é cópia da biblioteca e volta atrás na
+   próxima sincronização. Redefine-se o token aqui, na camada da app, e
+   acrescentam-se as três excepções — o ícone, o segmento e a sua pílula — que
+   escrevem o `--o-radius-full` à mão e por isso não o veem mudar.
+
+   **As etiquetas entram na mesma regra.** Decisão de 24 de setembro de 2026,
+   que corrige o que aqui estava escrito: a `.o-badge` deixa de ser pílula. Não
+   se carrega nela, mas vê-se ao lado de tudo o resto — há três ou quatro por
+   cartão nas listas de rendas e de ocorrências — e uma forma redonda encostada a
+   um botão de cantos moles lê-se como outra família de objectos. O raio é um só
+   em toda a app: campos, botões e etiquetas.
+
+   **Fica de fora o que não é etiqueta nem controlo**: o avatar, o ponto de
+   estado, a bola do passo, a pega da folha e o sinal de notificação continuam
+   redondos, porque são círculos e não rectângulos com os cantos limados.
+   ======================================================================== */
+:root { --o-shape-control: var(--o-radius-lg); }
+
+/* As etiquetas. A `--sm`, com 20 px de altura, fica quase pílula na mesma — dez
+   de raio em vinte de altura é metade — e isso é aceitar a geometria em vez de
+   lutar com ela: o valor é o mesmo, e é o valor que se vê repetido pelo ecrã. */
+.o-badge { border-radius: var(--o-shape-control); }
+.o-tag { border-radius: var(--o-shape-control); }
+/* E a pílula da mensagem de voz, que veio em pílula do `ai.css`. A regra não é
+   sobre a função do elemento é sobre a forma: **o que se lê como pílula leva 10**.
+   As barras da onda e as do nível ficam de fora — têm dois e três píxeis de
+   largura, e ali o raio não é um canto, é a ponta redonda do traço, a mesma dos
+   ícones da casa. */
+.o-audio { border-radius: var(--o-shape-control); }
+
+/* E a espessura do contorno é **1 px em todos os campos**. A biblioteca trazia
+   dois a 1,5 — a caixa de escolha e a zona de largar ficheiros — e meio píxel de
+   diferença não se aponta mas vê-se: num formulário com os dois ao lado de um
+   campo de texto, aqueles parecem estar seleccionados e não estão. */
+.o-choice__box { border-width: 1px; }
+
+/* **A zona de largar é a excepção, e fica nos 1,5 da biblioteca.** Esteve nos
+   1 px, por arrasto desta mesma norma, e foi um erro de leitura meu: a norma é
+   sobre o aro de um campo, e aquilo não é um aro, é um tracejado — já estava
+   escrito aqui que o tracejado é significado e não espessura, e depois tirou-se-
+   lhe meio píxel na mesma. Um tracejado fino a 18 % de tinta quase não se vê
+   contra o vidro, e uma zona de largar que não se vê não convida a largar nada.
+   Fica igual à do catálogo, que é o desenho aprovado. */
+.o-dropzone {
+  border-width: 1.5px;
+  /* **E fundo branco, não vidro.** A zona de largar é um sítio onde se põe
+     alguma coisa, e um sítio onde se põe alguma coisa tem de ter chão: a 34 % de
+     branco, o que se via era a atmosfera a passar por dentro do tracejado, e o
+     que devia ler-se como uma superfície vazia lia-se como um buraco. É o mesmo
+     branco dos painéis dentro dos pop-ups, pela mesma razão. */
+  background: var(--o-white);
+}
+/* O rato por cima muda o aro e mais nada. Com o fundo já branco, a lavagem de
+   vidro que a biblioteca punha aqui era um passo para trás — escurecia. */
+.o-dropzone:hover { background: var(--o-white); }
+/* O arrasto por cima continua a lavar de acento: esse é o sinal que interessa,
+   e é o único momento em que o fundo tem alguma coisa a dizer. */
+.o-dropzone.is-dragover { background: var(--o-accent-soft); }
+
+/* **Um botão de ícone que também tem cor fica com a cor dele.**
+   Na biblioteca, o `.o-btn--icon` escreve `color: var(--o-text-secondary)` e vem
+   depois das variantes, com a mesma especificidade — por isso ganha-lhes. Para o
+   `--secondary` isso já está corrigido lá (components.css:114); para o
+   `--primary` não estava, e o resultado via-se: o botão de enviar do Grupo,
+   tinta índigo com um símbolo quase da mesma cor, lia-se como um quadrado vazio.
+   As trancas ficam aqui, na camada da app, e não no ficheiro da biblioteca. */
+.o-btn--icon.o-btn--primary,
+.o-btn--icon.o-btn--primary:hover:not([disabled]) { color: var(--o-action-text); }
+.o-btn--icon.o-btn--danger,
+.o-btn--icon.o-btn--danger:hover:not([disabled]) { color: var(--o-text-inverse); }
+.o-btn--icon.o-btn--danger-quiet { color: var(--o-danger-text); }
+
+/* O botão de ícone era um círculo perfeito. Passa a quadrado de cantos moles,
+   como os outros — um alvo de 38 px com 10 de raio continua a ler-se como
+   botão, e deixa de ser a única forma redonda no meio de uma barra de campos. */
+.o-btn--icon { border-radius: var(--o-shape-control); }
+/* O segmento e as suas pílulas. A calha leva mais 4 px do que os itens, que é o
+   que faz o item parecer encaixado nela em vez de colado por cima. */
+.o-segment { border-radius: var(--o-radius-xl); }
+.o-segment__item { border-radius: var(--o-shape-control); }
+
+/* ---------------------------------------------------------------------------
+   CAMPOS  ·  o que a camada da app acerta no `.o-input` da biblioteca
+   ------------------------------------------------------------------------ */
+
+/* **O ícone à cabeça de um campo pinta-se por cima dele.** A biblioteca põe-no
+   antes do `<input>`, em absoluto e sem `z-index`, e o campo leva
+   `backdrop-filter`, que faz dele um contexto de empilhamento: pinta-se depois
+   do ícone e por cima, com o desfoque a apanhá-lo e o branco do vidro a tapá-lo.
+   A lupa dos Quartos e o envelope e o cadeado de entrar não se viam; a lupa da
+   barra via-se só porque lá o campo perdeu o desfoque. Um degrau chega: o
+   grupo não abre contexto próprio, e a barra de cima está muito acima disto. */
+.o-input-group__lead { z-index: 1; }
+
+/* **No telemóvel, o que se escreve num campo vai a 16.** O Safari do iPhone
+   amplia a página ao focar um campo com letra abaixo de 16 e não a desfaz ao
+   sair dele: a página ficava larga de mais, a rolar para o lado, até alguém a
+   beliscar de volta. Não se trava o zoom com `maximum-scale`, que é de quem
+   precisa dele. A excepção está escrita no `ESCALA-DE-TEXTO.md`. */
+@media (max-width: 640px) {
+  .o-input,
+  .o-textarea,
+  .o-select { font-size: var(--o-text-lg); }
+}
+
+/* ---------------------------------------------------------------------------
+   GRUPO  ·  o selector de conversas
+   ----------------------------------------------------------------------------
+   A conversa escolhe-se com o selector da casa — o mesmo `o-segment` das
+   Reservas, das Ocorrências e da Utilização — e não com uma listagem à esquerda.
+   Houve uma, ao estilo do WhatsApp Web, com a última mensagem debaixo de cada
+   nome; saiu porque obrigava o computador a ter um desenho próprio para um gesto
+   que a app já sabe fazer de uma maneira só.
+
+   O que se perdeu com isso, dito para não se esquecer: deixa de se ver, de
+   relance, onde é que há coisa nova. Um ponto por cima da pílula resolve-o
+   quando houver servidor que saiba o que está por ler.
+   ------------------------------------------------------------------------ */
+/* **O documento inteiro não rola enquanto o Grupo está aberto.** A página tem
+   exactamente a altura do ecrã, por isso não havia por onde rolar — mas bastava
+   o browser levar o campo de escrever à vista, com o teclado a subir, para
+   deslizar tudo e deixar o selector de conversas fora do ecrã, sem maneira de o
+   trazer de volta sem fechar o teclado. Isto tranca-o. */
+html:has(.grupo), body:has(.grupo) { overflow: hidden; }
+
+/* Esta página não tem cabeçalho, e o respiro de cima da `.conteudo` encolhe ao
+   degrau que separa o selector da barra. */
+.conteudo:has(> .grupo) {
+  /* O mesmo valor que a `.grupo` desconta à altura do ecrã: são duas contas
+     sobre o mesmo respiro, e um só sítio a dizer quanto é. */
+  --o-espaco-acima: var(--o-space-6);
+  padding-top: var(--o-espaco-acima);
+  /* E nenhum respiro em baixo: quem o dá é a própria barra de escrever, por
+     dentro. Deixado aqui, sobravam 64 píxeis de rolagem por baixo de uma
+     conversa que cabe no ecrã — uma página que rola sem ter para onde. */
+  padding-bottom: 0;
+}
+
+.grupo {
+  /* A barra de escrever sangra até aos bordos e este é o recuo que tem de pôr de
+     volta por dentro. Com uma coluna só é zero, e fica declarado para a fórmula
+     lá em baixo continuar a ler-se. */
+  --grupo-recuo: 0px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  /* **O selector em cima e a caixa em baixo não saem do sítio; o meio é que
+     anda.** Duas filas de tamanho próprio, com a conversa a ficar com o resto —
+     e a conversa é a única zona da página com rolagem.
+
+     `minmax(0, 1fr)` e não `1fr`: um item de grelha tem tamanho mínimo
+     automático, e sem o zero a conversa cresce com o conteúdo em vez de rolar. */
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: var(--o-space-5);
+  /* Chegou-se a esta casca de altura fixa a tentar o contrário. Com a página a
+     rolar e a caixa em `sticky`, a caixa descolava-se do fundo ao mudar de
+     conversa, e no telemóvel ficava com uma faixa de atmosfera por baixo: a
+     barra do endereço do browser aparece e desaparece com a rolagem, o `100dvh`
+     muda com ela, e a altura que a página tinha deixava de ser a que o ecrã
+     mostra. Com rolagem por dentro isso não acontece: quando o ecrã encolhe,
+     encolhe a conversa, e não sobra espaço em baixo. */
+  height: calc(100dvh - var(--altura-da-barra) - var(--o-espaco-acima));
+  flex: none;
+}
+/* O selector das conversas vive em `app/seletor.css`, que é o de toda a app
+   desde 6 de outubro de 2026: as regras da calha, das setas, do esbatimento e
+   da cara nasceram aqui e passaram para lá com o nome trocado. */
+/* Duas filas: a conversa, que fica com o que sobra e rola, e a caixa, que é do
+   tamanho que é e não sai do fundo. */
+.grupo__janela {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  min-width: 0;
+  min-height: 0;
+}
+
+@media (max-width: 860px) {
+  .conteudo:has(> .grupo) { --o-espaco-acima: var(--o-space-5); }
+  .grupo { gap: var(--o-space-4); }
+}
+
+/* ---------------------------------------------------------------------------
+   CONVERSA  ·  a casa a falar entre si
+   ----------------------------------------------------------------------------
+   Balões, e não cartões. É a única página da app onde o vidro não manda: uma
+   conversa lê-se em diagonal, de cima para baixo, e uma pilha de superfícies
+   translúcidas com aro e sombra torna isso lento. O que fica da linguagem da
+   casa é o raio, a cor e a tipografia.
+   ------------------------------------------------------------------------ */
+.conversa {
+  display: flex;
+  flex-direction: column;
+  gap: var(--o-space-3);
+  /* A única zona da página com rolagem. */
+  overflow-y: auto;
+  min-height: 0;
+  overscroll-behavior: contain;
+  /* **Sem âncora de rolagem.** Por omissão, quando uma coisa cresce acima do que
+     se está a ver — um vídeo a receber as dimensões, uma fotografia a chegar — o
+     browser desloca a rolagem para manter a vista no mesmo sítio. Numa página de
+     texto é o comportamento certo; numa conversa é o contrário do que se quer,
+     porque nos afasta do fim exactamente no momento em que o conteúdo cresce, e
+     o código que volta a colar ao fundo lê esse deslocamento como se tivéssemos
+     subido de propósito e desiste. Aqui quem manda é o `Grupo.tsx`. */
+  overflow-anchor: none;
+  padding-bottom: var(--o-space-5);
+}
+.conversa__dia {
+  align-self: center;
+  margin: var(--o-space-6) 0 var(--o-space-3);
+  color: var(--o-text-tertiary);
+}
+.conversa__linha { display: flex; }
+
+/* --- A entrada de uma mensagem ------------------------------------------
+   **Só as novas.** O histórico aparece feito — animar dez balões ao abrir uma
+   conversa é meio segundo a dizer que há coisas que já se perderam, e é a mesma
+   razão por que a rolagem até ao fim é instantânea ao abrir. Quem decide é o
+   `data-nova`, posto no `Grupo.tsx` a partir dos ids que já lá estavam quando a
+   conversa abriu.
+
+   **Cada uma entra do seu lado**: as minhas de fora à direita, as dos outros de
+   fora à esquerda. Não é enfeite — é a informação que o alinhamento do balão já
+   dá, dita outra vez em movimento, e é o que faz uma mensagem parecer que chegou
+   de algum lado em vez de aparecer do nada.
+
+   Transição com `@starting-style` e não keyframe: numa conversa às rajadas, a
+   transição retoma do ponto onde vai e o keyframe recomeça do zero. */
+.conversa__linha[data-nova] {
+  transition: opacity var(--o-dur-menu) var(--o-ease-out),
+              transform var(--o-dur-menu) var(--o-ease-out);
+}
+@starting-style {
+  .conversa__linha[data-nova] {
+    opacity: 0;
+    transform: translate(-10px, 8px) scale(0.98);
+  }
+  .conversa__linha[data-nova][data-eu] {
+    opacity: 0;
+    transform: translate(10px, 8px) scale(0.98);
+  }
+}
+/* Em movimento reduzido fica o esbatimento e sai o deslocamento. O `motion.css`
+   já corta a transição de `transform` em toda a app; o que falta é o ponto de
+   partida não ficar deslocado, senão a mensagem salta um quadro. */
+@media (prefers-reduced-motion: reduce) {
+  @starting-style {
+    .conversa__linha[data-nova],
+    .conversa__linha[data-nova][data-eu] { transform: none; }
+  }
+}
+/* As minhas à direita, as dos outros à esquerda. É a convenção de toda a gente
+   e não há nada a ganhar em a contrariar. */
+.conversa__linha[data-eu] { justify-content: flex-end; }
+.conversa__balao {
+  display: flex;
+  flex-direction: column;
+  gap: var(--o-space-3);
+  max-width: min(78%, 46ch);
+  /* O respiro sai por variável porque os anexos têm de o anular ao píxel para
+     ir de bordo a bordo. */
+  --balao-x: var(--o-space-6);
+  --balao-y: var(--o-space-5);
+  padding: var(--balao-y) var(--balao-x);
+  border-radius: var(--o-shape-card);
+  background: var(--o-surface-2);
+  border: 1px solid var(--o-border-subtle);
+}
+.conversa__linha[data-eu] .conversa__balao {
+  background: var(--o-accent-soft);
+  border-color: transparent;
+}
+.conversa__quem {
+  margin: 0;
+  font-size: var(--o-text-xs);
+  font-weight: var(--o-weight-semibold);
+  color: var(--o-accent);
+}
+.conversa__texto { margin: 0; font-size: var(--o-texto-apoio); line-height: var(--o-leading-relaxed); }
+/* A hora é a única coisa que se alinha à direita em toda a app fora das
+   tabelas, e tem razão para isso: é o rodapé do balão e não texto.
+   Vai a 12, como quem escreveu, por cima, e a duração de uma mensagem de voz: é
+   a legenda de valor da escala, que diz quando. Os 11 são só das etiquetas em
+   caixa alta e dos gráficos; até 27 de outubro de 2026 a hora ia a 11. */
+.conversa__hora {
+  align-self: flex-end;
+  font-size: var(--o-text-xs);
+  color: var(--o-text-tertiary);
+  font-variant-numeric: tabular-nums;
+}
+
+/* --- Os anexos dentro do balão -----------------------------------------
+   **Vão de bordo a bordo do balão.** Uma fotografia com uma moldura de dezasseis
+   píxeis à volta é uma fotografia mais pequena e um balão maior, e a moldura não
+   diz nada: o balão já tem borda e fundo próprios a dizer onde começa e onde
+   acaba. A margem negativa devolve o respiro horizontal e pára na borda — o aro
+   de um píxel continua a ver-se por fora.
+
+   Os cantos só se arredondam onde o anexo toca no canto do balão. A meio, uma
+   faixa de cantos rectos é o que a faz ler como parte do balão e não como uma
+   caixa pousada lá dentro. O menos um píxel é a borda: sem ele, o raio de fora
+   e o de dentro são iguais e sobra uma meia-lua clara em cada canto. */
+.conversa__anexo {
+  margin-inline: calc(var(--balao-x) * -1);
+  /* A largura é escrita e não herdada do `stretch` do flex: o `<video>` é um
+     elemento substituído e com `width: auto` fica-se pela largura intrínseca do
+     ficheiro, que num vídeo de telemóvel deixa trinta píxeis de balão a sobrar
+     de um lado. */
+  width: calc(100% + var(--balao-x) * 2);
+  /* E o tecto de `100%` que a reposição põe em `img` e `video` tem de sair, senão
+     corta a largura escrita acima de volta à caixa de conteúdo. */
+  max-width: none;
+  border-radius: 0;
+}
+.conversa__anexo:first-child {
+  margin-top: calc(var(--balao-y) * -1);
+  border-start-start-radius: calc(var(--o-shape-card) - 1px);
+  border-start-end-radius: calc(var(--o-shape-card) - 1px);
+}
+/* A hora é sempre o último filho, por isso um anexo nunca é o último. O que
+   pode acontecer é não haver texto por baixo: aí o anexo encosta à hora, e o
+   canto de baixo continua recto de propósito — a hora é que fecha o balão. */
+
+.conversa__imagem { display: block; overflow: hidden; }
+.conversa__imagem img { display: block; width: 100%; height: auto; }
+.conversa__video {
+  display: block;
+  height: auto;
+  background: var(--o-ink-900);
+}
+/* --- A mensagem de voz, dentro do balão --------------------------------
+   O `.o-audio` da biblioteca, com três coisas que o balão exige e a referência
+   não tinha: encher a largura, a onda ser também a barra de arrastar, e o
+   tempo em numerais tabulares — o `--o-font-mono` da biblioteca não é
+   monoespaçado nesta casa, é Exo, e sem os tabulares o contador salta a cada
+   segundo. O tempo vai a 12, como a hora do balão (os 11 da biblioteca são um
+   degrau que a escala só dá às etiquetas em caixa alta). */
+.conversa__audio { display: flex; width: 100%; min-width: 200px; }
+.conversa__audio .o-audio__time {
+  font-size: var(--o-text-xs);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--o-tracking-data);
+}
+/* As barras têm altura própria — é a onda — e alinham pelo meio. */
+.conversa__onda { position: relative; align-items: center; }
+.conversa__onda .o-audio__bar { height: 45%; align-self: center; }
+/* O `range` cobre a onda inteira, invisível: quem vê carrega na onda, quem
+   navega por teclado apanha um controlo a sério, e quem ouve o ecrã ouve
+   "avançar em". Um `div` com eventos de rato não dava nenhuma das três. */
+.conversa__onda-alvo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.conversa__onda-alvo:focus-visible { outline: none; }
+.conversa__onda:has(.conversa__onda-alvo:focus-visible) {
+  outline: var(--o-focus-ring);
+  outline-offset: 2px;
+  border-radius: var(--o-shape-control);
+}
+
+/* --- A barra de níveis, a gravar -----------------------------------------
+   O `.o-voice` da biblioteca é um botão de 62 px com meta por baixo, desenhado
+   para um ecrã só de gravar. Aqui vive dentro da barra de escrever, que tem
+   38 px de altura: fica-se com as barras de nível e com o tempo, e o botão é o
+   de ícone de sempre. */
+.gravador { flex: 1; min-width: 0; gap: var(--o-space-4); }
+.gravador .o-levels { flex: 1; min-width: 0; height: 20px; }
+.gravador__tempo { font-size: var(--o-text-md); font-variant-numeric: tabular-nums; }
+
+.conversa__documento {
+  display: flex;
+  align-items: center;
+  gap: var(--o-space-4);
+  padding: var(--o-space-4) var(--balao-x);
+  background: var(--o-white);
+  color: inherit;
+  text-decoration: none;
+  min-width: 0;
+}
+.conversa__documento .o-icon { color: var(--o-accent); flex: none; }
+/* Um anexo que já não se lê: o nome e o estado um por baixo do outro, para o
+   nome não ficar com meia dúzia de letras no telemóvel, e o ícone alinhado pela
+   primeira linha (regra 5). */
+.conversa__indisponivel { align-items: flex-start; }
+.conversa__indisponivel-texto { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.conversa__documento-nome {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--o-texto-apoio);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* --- A barra de escrever ------------------------------------------------
+   Colada ao fundo do conteúdo e não fixa ao ecrã: a casca já tem uma barra em
+   cima e uma gaveta, e uma terceira camada presa ao fundo deixava o telemóvel
+   com meia página de moldura. */
+/* A barra de escrever é a fila de baixo da janela, e é isso que a põe sempre no
+   mesmo sítio — não um `sticky`. Chegou a ser um, e via-se: numa conversa curta
+   ficava a meio do ecrã, e no telemóvel a barra do endereço do browser, ao
+   aparecer, deixava-lhe uma faixa de atmosfera por baixo. Uma fila de grelha
+   numa casca de altura fixa não tem para onde se descolar.
+
+   Duas coisas que isto precisou e que não são óbvias:
+   · **leva vidro e não fundo chapado.** O `--o-bg` que aqui estava não existe
+     como token, e o que ficava era transparente: as mensagens passavam por
+     baixo da barra à vista. Vidro é também o que a barra de cima usa, e a
+     linguagem da casa proibe fundos chapados;
+   · **não há respiro de baixo no contentor.** A `.conteudo` reserva ar no fim da
+     página para o último cartão não raspar no fundo; aqui esse ar ficaria entre
+     a barra e o bordo do ecrã, e a barra deixava de encostar. Nesta página o
+     contentor não o reserva, e quem dá o respiro é a barra, por dentro,
+     incluindo a área segura do telemóvel. */
+.conversa__escrever {
+  display: flex;
+  flex-direction: column;
+  gap: var(--o-space-4);
+  /* **O vidro vai até aos bordos do ecrã, os botões não.** Uma barra que acaba
+     a meio da goteira deixa ver a atmosfera de cada lado por baixo dela, e aí
+     não é uma barra: são três coisas pousadas num tabuleiro. A margem negativa
+     devolve a goteira — e, no computador, também a largura da lista de
+     conversas, que está à esquerda desta coluna — e o enchimento repõe as duas
+     por dentro, para o clipe e o campo continuarem alinhados com os balões. */
+  margin-left: calc((var(--o-goteira) + var(--grupo-recuo, 0px)) * -1);
+  margin-right: calc(var(--o-goteira) * -1);
+  /* Mais ar por baixo do que por cima: uma barra encostada ao bordo do ecrã
+     precisa de assentar em alguma coisa, e o que a faz assentar é o respiro de
+     baixo ser maior. Soma-se-lhe a área segura do telemóvel, que é onde vive a
+     barra de gestos. */
+  padding: var(--o-space-5) var(--o-goteira)
+           calc(var(--o-space-7) + env(safe-area-inset-bottom, 0px))
+           calc(var(--o-goteira) + var(--grupo-recuo, 0px));
+  background: var(--o-glass-bg-strong);
+  -webkit-backdrop-filter: blur(var(--o-glass-blur-strong)) saturate(var(--o-glass-saturate));
+  backdrop-filter: blur(var(--o-glass-blur-strong)) saturate(var(--o-glass-saturate));
+  border-top: 1px solid var(--o-glass-border);
+}
+/* Os botões alinham pelo fundo: com a caixa a crescer para cima, centrados
+   ficavam a subir e a descer com o texto. */
+.conversa__barra { display: flex; align-items: flex-end; gap: var(--o-space-3); }
+/* No telemóvel os três ícones da esquerda encostam-se uns aos outros — 2 píxeis,
+   o que chega para se verem como três e não como um — e o vão de seis fica só
+   onde separa coisas diferentes: o último ícone do campo, e o campo do enviar.
+   Devolve oito píxeis ao campo, que a 375 são oito píxeis de texto.
+
+   **O tamanho dos botões não encolhe.** Trinta e oito já está abaixo dos quarenta
+   e quatro que as duas plataformas recomendam para um alvo de dedo, e recuperar
+   mais uma dúzia de píxeis por aí sai do sítio errado: quem escreve numa
+   conversa falha o clipe muito mais vezes do que fica sem espaço para o texto.
+
+   `.o-btn + .o-btn` não apanha o enviar, que vem a seguir ao campo e não a outro
+   botão — é o que mantém o respiro do lado direito sem uma excepção escrita. */
+@media (max-width: 860px) {
+  .conversa__barra > .o-btn + .o-btn { margin-left: calc(var(--o-space-3) * -1); }
+
+  /* **A escrever, o microfone e o sino saem.** É o que dá largura a sério ao
+     campo — quarenta e quatro píxeis por cada um, contra os quatro que se ganham
+     a apertar vãos — e é o que o WhatsApp faz: a partir do momento em que há
+     texto, o gesto seguinte é enviar e mais nenhum. Voltam assim que o campo
+     esvazia.
+
+     `display: none` e não `visibility` nem opacidade: um botão escondido que
+     continue na ordem de tabulação é um botão que o teclado e o leitor de ecrã
+     encontram e ninguém vê.
+
+     O clipe fica: juntar uma fotografia a uma frase que se está a escrever é
+     coisa que se faz a toda a hora. */
+  .conversa__barra[data-a-escrever] .gravador,
+  .conversa__barra[data-a-escrever] > .o-btn[aria-label^="Gravar"],
+  .conversa__barra[data-a-escrever] > .o-btn[aria-label^="Avisar"] { display: none; }
+}
+.conversa__campo {
+  flex: 1;
+  min-width: 0;
+  /* Cinco linhas de tecto, e depois rola. Mais do que isso e a conversa
+     desaparece por baixo da própria caixa de escrever. */
+  max-height: 7.5em;
+  min-height: var(--o-control-md);
+  padding-top: var(--o-space-4);
+  padding-bottom: var(--o-space-4);
+  resize: none;
+  /* Rola, mas sem barra à vista. O cursor leva a caixa consigo quando se passa
+     do tecto, que é o que basta; uma barra de rolagem dentro de um campo de uma
+     linha é duas setinhas cinzentas a dizer que a caixa está cheia quando ainda
+     nem se escreveu nada. */
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+.conversa__campo::-webkit-scrollbar { display: none; }
+/* **O botão de enviar é índigo, e não tinta.**
+   O `CLAUDE.md` diz que a acção primária é a pílula de tinta e que o índigo é
+   acento — seleção, foco, ícones, links. Esta é uma excepção decidida a 24 de
+   setembro de 2026 e vale só aqui: o enviar não é uma acção de página, é um
+   botão de ícone que se carrega dezenas de vezes por dia, e a tinta ao lado de um
+   campo branco lê-se como um quadrado morto em vez de um botão.
+
+   A seta é branca; com o rato por cima passa a `--o-atm-blush` (#DDD9F4), que é
+   o lílas institucional e já existe como token. O fundo acompanha para o índigo
+   escuro, porque uma seta quase branca sobre o índigo cheio perde contraste — e
+   porque o fundo tinha de mudar de alguma maneira: deixado como estava, saltava
+   do índigo para o preto da pílula de tinta ao passar o rato. */
+.conversa__enviar {
+  background: var(--o-accent);
+  border-color: transparent;
+  color: var(--o-accent-on);
+  /* A opacidade entra na transição para o botão **acender** quando a mensagem
+     passa a poder ser enviada, em vez de saltar de apagado para aceso. É a
+     primeira letra escrita que o acende, e é a única confirmação que a barra dá
+     de que a mensagem já se pode mandar. A cor fica na do `.o-btn`, que já a
+     traz. */
+  transition: opacity var(--o-dur-press) var(--o-ease-out),
+              /* A pressão tem de ficar na lista: escrever uma transição própria
+                 substitui a do `.o-btn`, e este botão passava a saltar para
+                 `scale(.97)` enquanto os dois ao lado dele amaciavam. */
+              transform var(--o-dur-press) var(--o-ease-out),
+              background-color var(--o-dur-hover) ease,
+              color var(--o-dur-hover) ease;
+}
+@media (hover: hover) {
+  .conversa__enviar:hover:not([disabled]) {
+    background: var(--o-accent-hover);
+    color: var(--o-atm-blush);
+  }
+}
+.conversa__enviar:active:not([disabled]) { background: var(--o-accent-active); }
+
+/* A porta para a janela do sistema, por baixo da câmara. É a `.escolha` dos
+   espaços da reserva, com as mesmas classes e a mesma anatomia — azulejo de 48,
+   nome, apoio — porque é exactamente isso que é: uma opção em que se carrega.
+   Uma coluna e não duas: houve duas opções aqui, e quando a primeira passou a
+   ser a câmara sobrou uma — uma grelha de duas colunas com um item deixava-o a
+   meio da folha, com um buraco ao lado. */
+.anexo__caminhos { display: grid; gap: var(--o-space-4); }
+
+/* Largar em cima da conversa: a janela inteira acende. É o único sinal que há
+   — não há zona tracejada aqui — e por isso tem de ser legível sem se olhar. */
+.grupo__janela[data-a-largar] {
+  outline: 1.5px dashed var(--o-accent);
+  outline-offset: calc(var(--o-space-3) * -1);
+  border-radius: var(--o-shape-card);
+  background: var(--o-accent-soft);
+}
+.grupo__janela[data-a-largar] * { pointer-events: none; }
+
+.conversa__espera {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--o-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* Fica por cima da barra de escrever, encostada aos campos: a pílula ao lado
+   de um campo a 10 lê-se como corpo estranho. */
+/* Um anexo escolhido entra a subir da barra. Mesma família da mensagem e mesma
+   razão: três ficheiros que aparecem de uma vez, sem transição, lêem-se como um
+   salto da barra e não como uma coisa que se acabou de juntar. Sem cascata: são
+   um a três itens numa fila apertada, e escalonar três pílulas é teatro. */
+.conversa__espera-item {
+  transition: opacity var(--o-dur-menu) var(--o-ease-out),
+              transform var(--o-dur-menu) var(--o-ease-out);
+}
+@starting-style {
+  .conversa__espera-item { opacity: 0; transform: translateY(6px) scale(0.97); }
+}
+@media (prefers-reduced-motion: reduce) {
+  @starting-style { .conversa__espera-item { transform: none; } }
+}
+.conversa__espera-item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--o-space-3);
+  padding-left: var(--o-space-4);
+  border: 1px solid var(--o-border);
+  border-radius: var(--o-shape-control);
+  font-size: var(--o-texto-apoio);
+  max-width: 100%;
+}
+.conversa__espera-nome { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* A gravação a decorrer. O ponto pulsa porque é um estado que dura e que a
+   pessoa tem de poder ver pelo canto do olho — é a excepção em que uma animação
+   em ciclo se justifica, e está prevista no `motion.css` como sinal ambiente. */
+.conversa__gravar {
+  width: auto;
+  gap: var(--o-space-3);
+  padding: 0 var(--o-space-5);
+  background: var(--o-danger-soft, var(--o-red-100));
+  color: var(--o-danger-text);
+}
+.conversa__ponto {
+  width: 8px; height: 8px;
+  border-radius: var(--o-radius-full);
+  background: var(--o-danger-text);
+  animation: conversa-pulso 1.4s ease-in-out infinite;
+}
+.conversa__contador { font-variant-numeric: tabular-nums; font-size: var(--o-texto-apoio); }
+@keyframes conversa-pulso { 50% { opacity: 0.35; } }
+@media (prefers-reduced-motion: reduce) {
+  .conversa__ponto { animation: none; }
+}
+
+.conversa__avisar { align-self: flex-start; }
+
+/* ---------------------------------------------------------------------------
+   ACESSOS  ·  códigos, redes e contas
+   ----------------------------------------------------------------------------
+   A chave leva números tabulares e tracking largo — e **não** uma pilha
+   monoespaçada. Cheguei a escrever uma, e estava errado por duas razões: a
+   tipografia da casa é Exo em tudo, e o `--o-font-mono` dos tokens é Exo
+   também, apesar do nome. O que um código precisa é de largura igual por dígito,
+   que os tabulares dão, e de ar entre carácteres, que é o que impede ler "l"
+   onde está "1" ao copiá-lo à mão para um teclado. */
+.acesso__corpo { gap: var(--o-space-6); }
+.acesso__cabeca { display: flex; align-items: center; gap: var(--o-space-5); min-width: 0; }
+.acesso__campos { display: flex; flex-direction: column; gap: var(--o-space-4); }
+.acesso__campo {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--o-space-5);
+  flex-wrap: wrap;
+}
+.acesso__rotulo { flex: none; }
+.acesso__valor {
+  font-size: var(--o-texto-apoio);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.08em;
+  color: var(--o-text-primary);
+  text-align: right;
+  word-break: break-all;
+}
+/* A chave tapada é um botão, porque se carrega nela para a ver. Leva o fundo de
+   um campo e não de um botão: o que se quer é que pareça uma caixa com uma coisa
+   dentro, e não uma acção a pedir para ser feita. */
+.acesso__valor--secreto {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--o-space-4);
+  border: 1px solid var(--o-border);
+  border-radius: var(--o-shape-control);
+  background: var(--o-glass-bg-soft);
+  padding: var(--o-space-2) var(--o-space-5);
+  cursor: pointer;
+  transition: border-color var(--o-dur-hover) ease, background-color var(--o-dur-hover) ease;
+}
+.acesso__valor--secreto .o-icon { color: var(--o-text-tertiary); flex: none; }
+@media (hover: hover) and (pointer: fine) {
+  .acesso__valor--secreto:hover { border-color: var(--o-accent); background: var(--o-surface-2); }
+}
+.acesso__valor--secreto:focus-visible { outline: 2px solid var(--o-focus-ring); outline-offset: 2px; }
+/* Tapada, a chave são pontos e não se selecciona. Aberta, continua a não se
+   seleccionar: escrever quatro dígitos à mão custa nada, reencaminhá-los por
+   engano custa a casa inteira. O `user-select` é dissuasor e não muralha — quem
+   abrir as ferramentas do browser lê o que quiser, e isso está dito na página. */
+.acesso__chave {
+  -webkit-user-select: none;
+  user-select: none;
+  min-width: 6ch;
+}
+.acesso__chave[data-aberto] { color: var(--o-accent); font-weight: var(--o-weight-semibold); }
+
+/* Fora da impressão, o que fecha a via do imprimir para PDF. O cartão imprime-se
+   — pode ser útil ter a lista do que existe — e as chaves não. */
+@media print {
+  .acesso__chave { visibility: hidden; }
+  .acesso__valor--secreto::after { content: "não se imprime"; font-style: italic; }
+}
+
+/* ---------------------------------------------------------------------------
+   UTILIZAÇÃO DOS ESPAÇOS COMUNS
+   ----------------------------------------------------------------------------
+   O grosso vive em `grafico.css`, que é o sistema. Aqui fica só o que é desta
+   página: o caminho para lá e o caminho de volta. */
+.residente__atalho,
+.utilizacao__voltar {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--o-space-3);
+  color: var(--o-accent);
+  text-decoration: none;
+  align-self: flex-start;
+}
+.residente__atalho .o-icon,
+.utilizacao__voltar .o-icon { flex: none; }
+.utilizacao__voltar { margin-top: calc(var(--o-space-6) * -1); }
+@media (hover: hover) and (pointer: fine) {
+  .residente__atalho:hover,
+  .utilizacao__voltar:hover { text-decoration: underline; }
+}
+/* O filtro dos dias é da página e não de um gráfico, e por isso vive fora dos
+   cartões, encostado à esquerda como tudo o resto. Vinha de dentro do segundo
+   cartão, onde parecia mandar só nele. */
+.utilizacao__filtro { align-self: flex-start; }
+
+/* A nota de proveniência é texto e não gráfico: sem hachura em lado nenhum. A
+   hachura é vocabulário e significa capacidade, e pô-la aqui gastava a palavra
+   em decoração. */
+
+/* ---------------------------------------------------------------------------
+   PARTILHAR O QUE ESTÁ NUM CARTÃO
+   ----------------------------------------------------------------------------
+   A regra da casa diz que nas listas o cartão inteiro é o alvo e não leva
+   botão próprio. Continua a ser verdade aqui, e o botão de partilha não a
+   quebra: o alvo grande continua a ser o cartão todo, e o que se acrescentou é
+   um alvo pequeno por cima dele. O que mudou foi por dentro. O cartão era ele
+   próprio o `<button>` ou o `<a>`, e a partilha não cabia lá — um botão dentro
+   de uma âncora não é HTML válido e um leitor de ecrã não sabe o que fazer com
+   isso. Agora o cartão é uma caixa, o título é que é o botão, e um `::after`
+   estica-o por cima do cartão todo.
+
+   Fica no título, e não à volta de tudo, porque é ele que dá nome à acção: quem
+   ouve o ecrã ouve "Pôr a máquina de lavar a trabalhar", e não o cartão lido de
+   uma ponta à outra com a duração e a fonte pelo meio. */
+.residente__cartao { position: relative; }
+/* O aro de foco passa a ser do cartão, porque quem recebe o foco é o título lá
+   dentro: sem isto, a marcação com teclado desenhava um rectângulo à volta de
+   três palavras no meio de um cartão grande. */
+.residente__cartao:focus-within {
+  outline: 2px solid var(--o-focus-ring);
+  outline-offset: 2px;
+}
+.residente__abrir {
+  /* Um botão e uma âncora com a mesma classe têm de começar do mesmo sítio. */
+  appearance: none;
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+.residente__abrir::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+.residente__abrir:focus-visible { outline: none; }
+/* O botão de partilha tem de ficar POR CIMA da camada esticada do título, senão
+   carregar nele abria a instrução em vez de a mandar. */
+.residente__partilha {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--o-space-4);
+  flex: none;
+}
+/* A nota só aparece quando se copiou, que é o caso em que nada mais na app dava
+   sinal de que a coisa aconteceu. Numa lista estreita não há largura para ela:
+   o visto no ícone fica, e chega. */
+.residente__partilha-nota { color: var(--o-text-secondary); white-space: nowrap; }
+@media (max-width: 720px) {
+  .residente__partilha-nota { display: none; }
+}
+/* No rodapé da folha o botão vai para a esquerda e deixa o "Fechar" onde
+   sempre esteve: a acção que termina fica sempre no mesmo canto, em toda a app,
+   e nada se põe a mudar de lugar por baixo do dedo. */
+.folha-instrucao__partilhar { margin-right: auto; }
+
+/* Nos cartões dos carrosséis — eventos e receitas — o botão vai para a ponta
+   direita da linha que já lá estava, a do dia e da hora. Não se inventa uma
+   linha para ele, e não vai por cima da fotografia: um ícone pousado sobre um
+   cartaz que não é nosso arrisca cair em cima de texto do cartaz. */
+.comunidade__quando .residente__partilha { margin-left: auto; }
+/* O título destes cartões passou a ter a ligação lá dentro, e um `h3` com um
+   botão dentro não pode herdar margem nem alinhamento do botão. */
+.comunidade__titulo { display: block; }
+.comunidade__titulo .residente__abrir { display: block; width: 100%; }
+
+/* O aviso dos documentos. Vai antes da lista e leva ícone, como as outras notas
+   da app; em cinza secundário, porque avisa e não alarma — partilhar o contrato
+   é uma coisa legítima e frequente, e o que falta é saber o que se está a fazer,
+   não ser demovido de o fazer. */
+
+/* ---------------------------------------------------------------------------
+   A FOLHA DO VÍDEO AO ALTO
+   ----------------------------------------------------------------------------
+   Um 9:16 numa folha de 540 de largo ficava perdido no meio dela. A resposta
+   não é esticar o vídeo, é encolher a folha: a folha passa a medir o vídeo
+   mais as duas margens do costume, e fica com a forma do telemóvel em que
+   aquilo foi filmado. Tudo o resto — título, texto, rodapé — alinha com o
+   vídeo em vez de o cercar.
+
+   A largura sai da ALTURA que o ecrã tem para dar, e não de um número fixo:
+   com `100vh - 280px` sobra o que o cabeçalho, o rodapé e duas linhas de texto
+   ocupam, e a proporção converte isso em largura. Num portátil de 768 dá uns
+   274 px de vídeo; num ecrã de 1080 bate no tecto dos 320, que é onde uma
+   coluna de texto ainda se lê. Sem o tecto, um ecrã alto dava uma folha
+   estreita e comprida de dois metros.
+
+   Só no desktop. No telemóvel a folha sobe de baixo e é do tamanho do ecrã;
+   estreitá-la era pôr uma folha de 320 no meio de um ecrã de 375, com vidro
+   dos dois lados a não dizer nada. Lá o vídeo ocupa a largura que há, menos as
+   margens, e isso já é quase o ecrã inteiro. */
+@media (min-width: 641px) {
+  .folha--retrato {
+    --largura-do-video: min(320px, calc((100vh - 280px) * var(--proporcao, 0.5625)));
+    width: min(
+      calc(var(--largura-do-video) + var(--o-space-8) * 2),
+      calc(100vw - 32px)
+    );
+  }
+  /* O corpo tem 60vh de tecto, que chega para texto e não chega para um vídeo
+     ao alto: cortava-o a meio e obrigava a rolar dentro de uma caixa pequena
+     para ver o fim de um plano. Aqui o tecto é o que sobra do ecrã depois do
+     cabeçalho e do rodapé, e o vídeo cabe inteiro — quem rola, rola para ler
+     a descrição, que é o que se rola. */
+  .folha--retrato .o-modal__body {
+    max-height: calc(100vh - 200px);
+    /* Goteira dos dois lados, e não só do lado da barra. O corpo rola quase
+       sempre nesta variante — o vídeo é alto e a descrição fica por baixo — e
+       a barra comia 9 px à direita e nenhum à esquerda: numa folha de 313 de
+       largo, a coluna ficava visivelmente encostada. Com a goteira estável dos
+       dois lados, o que está dentro fica centrado, role ou não role. */
+    scrollbar-gutter: stable both-edges;
+  }
+}
+
+/* Na folha ao alto o painel branco acompanha o vídeo em vez de sangrar. Aqui o
+   palco tem raio de cartão e margens do costume, e um painel sangrado a seguir
+   a ele ficava 47 px mais largo do que o vídeo — numa coluna estreita, isso não
+   se lê como intenção, lê-se como engano. */
+.folha--retrato .ficha__texto {
+  margin-inline: 0;
+  padding-inline: var(--o-space-7);
+  border-radius: var(--o-shape-card);
+}
+
+/* ---------------------------------------------------------------------------
+   PAINÉIS BRANCOS DENTRO DE UM POP-UP
+   ----------------------------------------------------------------------------
+   O corpo da folha tem 24 px de cada lado. Um painel branco que os respeite
+   fica uma caixa a flutuar no meio do vidro, com duas goteiras que não dizem
+   nada; sangrado, vai de bordo a bordo e lê-se como uma zona do pop-up — que
+   é o que é. A margem negativa tira o respiro e o padding repõe-o por dentro,
+   para o texto continuar alinhado com tudo o resto.
+
+   O raio também sai: uma faixa que toca nos dois bordos com cantos redondos
+   deixa duas falhas de vidro a espreitar. Era a regra que o painel do fluxo de
+   reserva já seguia sozinho, e agora seguem-na todos.
+   ------------------------------------------------------------------------ */
+.consumos__conta,
+.ficha__resposta,
+.pagar__linha,
+.ficha__texto {
+  margin-inline: calc(var(--o-space-8) * -1);
+  padding-inline: var(--o-space-8);
+  border-radius: 0;
+}
+/* O texto de um aviso, e a descrição de uma ocorrência, são a mesma coisa vista
+   de dois sítios: um bloco de texto que alguém escreveu, dentro de uma folha que
+   é vidro. Sobre vidro lêem-se como legenda; sobre branco lêem-se como o que
+   são. Na ficha da ocorrência ficam dois painel brancos — o que se escreveu e o
+   que a gestão respondeu — e distinguem-se pelo filete de acento da resposta. */
+.ficha__texto {
+  background: var(--o-white);
+  padding-block: var(--o-space-6);
+}
+
+/* A folha do recibo já teve aqui uma excepção: o painel do comprovativo tem um
+   cartão por cima e um cartão de tinta por baixo, e recolhia-se à largura
+   deles. Caiu a 6 de outubro de 2026, a pedido. O painel é uma zona do pop-up
+   e não um cartão entre cartões, e sangra como os outros. */
+
+/* O palco do vídeo também sangra, mas fica fora da lista de cima por causa do
+   `padding`: o que ela põe por dentro serve para o texto não encostar
+   ao bordo, e aqui afastaria a imagem dele, que é o contrário do que se quer.
+   Por isso só as margens.
+
+   O sangramento é do palco e não do vídeo, e é por isso que o palco existe: um
+   `<video>` é elemento substituído, e o `base.css` dá `max-width: 100%` a todo
+   o `img, svg, video, canvas`. Essa linha faz bem — é o que impede uma imagem
+   grande de rebentar o contentor — mas cortava uma largura maior de propósito
+   sem queixa nenhuma, e deixava o leitor com a goteira esquerda comida e a
+   direita de pé. Uma `div` não é elemento substituído e não apanha a regra.
+
+   O aro também sai. Encostado aos dois bordos deixava de separar coisa nenhuma
+   e passava a desenhar o próprio bordo da folha; e entre o vidro por cima e o
+   painel branco por baixo, um bloco de tinta já se distingue sozinho. */
+.instrucao__palco {
+  margin-inline: calc(var(--o-space-8) * -1);
+  border-radius: 0;
+  border: 0;
+}
+
+/* As linhas do IBAN são várias e seguidas: coladas, fazem um bloco branco só,
+   com um fio entre elas em vez de uma réstia de vidro. */
+.pagar__dados { gap: 0; }
+.pagar__linha + .pagar__linha { border-top: 1px solid var(--o-border-subtle); }

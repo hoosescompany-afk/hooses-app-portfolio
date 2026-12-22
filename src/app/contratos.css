@@ -1,0 +1,21 @@
+/* ---------------------------------------------------------------------------
+   CONTRATOS  ·  a lista dos contratos, em cartões e em tabela
+   ----------------------------------------------------------------------------
+   Irmã das listas dos Quartos e dos Inquilinos, com as mesmas peças; aqui
+   fica só o que é dela.
+
+   Quase nada é, como nos Inquilinos: a grelha `.quartos__cartoes`, o lado
+   `.quartos__lado`, o azulejo `.residente__icone` e a linha de baixo
+   `.reserva__meta` são os de lá, e a barra de filtros e a vista são as
+   partilhadas.
+   ------------------------------------------------------------------------ */
+
+/* A linha de baixo do cartão diz onde e quando, e são dois dados: a unidade
+   e a casa juntas, a 12 uma da outra, como nos Inquilinos — são duas metades
+   da mesma resposta —, e o período a 16 delas, o vão da `.reserva__meta`
+   entre dados diferentes.
+   O par vive numa `.reserva__meta--quem` dentro da linha, e por isso é também
+   um filho dela: a regra dos filhos da meta, mais específica, dava-lhe o vão
+   de 6 do ícone ao texto. Esta repõe o do par. Quando a linha não chega, o
+   período desce inteiro, e o par só se parte quando nem sozinho cabe. */
+.reserva__meta > .contratos__onde { column-gap: var(--o-space-5); }

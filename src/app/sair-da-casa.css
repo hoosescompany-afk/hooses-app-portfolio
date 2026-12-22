@@ -1,0 +1,10 @@
+/* Sair da casa, no Início do residente
+   Ver docs/cadernos/2026-10-12-terminar-e-renovar.md, secção 6. As regras do
+   contrato para sair, em frases de apoio, e o botão de escrever à gestão, do
+   tamanho do rótulo. */
+.sair-da-casa__frase {
+  margin: 0;
+  font-size: var(--o-texto-apoio);
+  color: var(--o-text-secondary);
+}
+.sair-da-casa__escrever { align-self: flex-start; }

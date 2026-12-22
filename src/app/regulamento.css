@@ -1,0 +1,149 @@
+/* ---------------------------------------------------------------------------
+   O REGULAMENTO DE UMA CASA  ·  /regulamento/:chave
+   ----------------------------------------------------------------------------
+   A página que a ligação do regulamento abre, a quem quer que a tenha: fora da
+   área autenticada, sem casca, com a marca em cima e a atmosfera atrás. Ver
+   `paginas/Regulamento.tsx` e o caderno
+   `docs/cadernos/2026-10-07-regulamento-da-casa.md`.
+
+   **Duas formas, a mesma barra.** Com o PDF à vista, a página tem a altura do
+   ecrã e é a moldura do PDF que rola, de bordo a bordo, debaixo da barra. Sem
+   ele — a preparar, a falhar, no browser que não mostra PDFs, numa ligação que
+   não abre nada —, uma coluna encostada à esquerda, debaixo da mesma barra,
+   para a marca e o nome da casa não mudarem de sítio quando o ficheiro chega.
+
+   As medidas são as do formulário do convite, a outra página de quem não tem
+   conta (`formulario.css`): a goteira de 16 no telemóvel e de 24 a partir dos
+   641, e o logótipo a 28 e a 32, o tamanho que tem na barra da app. Sem vidro
+   na barra: nada rola por baixo dela, e a marca assenta na atmosfera.
+   ------------------------------------------------------------------------ */
+
+.regulamento {
+  --regulamento-goteira: var(--o-space-6);
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+@media (min-width: 641px) {
+  .regulamento { --regulamento-goteira: var(--o-space-8); }
+}
+/* Com o PDF, a página não rola: rola a moldura, que fica com o que sobra da
+   barra. Sem isto, a moldura empurrava a página para baixo do ecrã e havia
+   duas barras de deslocamento, uma dentro da outra. */
+.regulamento--com-pdf {
+  height: 100vh;
+  height: 100dvh;
+}
+
+/* --- A barra ---------------------------------------------------------------- */
+
+/* No telemóvel, a marca e a ação na primeira linha e a casa por baixo, a
+   largura inteira: ao lado de "Descarregar PDF" o nome da casa ficava com
+   meia dúzia de letras. No computador, uma linha só, com a casa entre a marca
+   e a ação, separada da marca por um filete. */
+.regulamento__barra {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "marca accao"
+    "titulo titulo";
+  align-items: center;
+  gap: var(--o-space-4) var(--o-space-6);
+  padding: var(--o-space-5) var(--regulamento-goteira);
+  padding-top: calc(var(--o-space-5) + env(safe-area-inset-top, 0px));
+}
+.regulamento__marca { grid-area: marca; height: 28px; width: auto; }
+.regulamento__titulo {
+  grid-area: titulo;
+  display: flex;
+  flex-direction: column;
+  gap: var(--o-space-1);
+  min-width: 0;
+}
+.regulamento__barra > .o-btn { grid-area: accao; }
+
+@media (min-width: 861px) {
+  .regulamento__barra {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas: "marca titulo accao";
+    gap: var(--o-space-8);
+    min-height: 88px;
+    padding-block: var(--o-space-4);
+  }
+  .regulamento__marca { height: 32px; }
+  .regulamento__titulo {
+    padding-left: var(--o-space-8);
+    border-left: 1px solid var(--o-border-subtle);
+  }
+}
+
+/* O nome da casa é o título da página; a morada, por baixo, é apoio. */
+.regulamento__casa {
+  font-size: var(--o-text-xl);
+  font-weight: var(--o-weight-semibold);
+  line-height: var(--o-leading-snug);
+  letter-spacing: var(--o-tracking-snug);
+  overflow-wrap: anywhere;
+}
+.regulamento__morada {
+  font-size: var(--o-texto-apoio);
+  color: var(--o-text-secondary);
+  overflow-wrap: anywhere;
+}
+/* Com o PDF à vista num telemóvel, cada linha da barra é uma linha a menos do
+   regulamento. A morada sai: o nome chega para saber de que casa é, e a morada
+   está na ficha da casa, dentro do PDF. */
+@media (max-width: 640px) {
+  .regulamento--com-pdf .regulamento__morada { display: none; }
+}
+
+/* --- O PDF ------------------------------------------------------------------ */
+
+/* De bordo a bordo e até ao fundo do ecrã, debaixo de um filete: é a folha do
+   leitor do browser, com a barra dele, e não um cartão. O fundo é o rebaixado
+   da casa, para o instante em que o leitor ainda não pintou o seu. */
+.regulamento__moldura {
+  display: block;
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 0;
+  border: 0;
+  border-top: 1px solid var(--o-border-subtle);
+  background: var(--o-bg-sunken);
+}
+
+/* --- A coluna ----------------------------------------------------------------- */
+
+/* Encostada à esquerda, à goteira da marca, e com a largura da coluna do
+   convite: a frase e os botões lêem-se de uma vez, e não de uma ponta à outra
+   de um portátil. */
+.regulamento__conteudo {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--o-space-6);
+  --o-vao-do-pai: var(--o-space-6);
+  width: 100%;
+  max-width: calc(600px + 2 * var(--regulamento-goteira));
+  padding: var(--o-space-3) var(--regulamento-goteira);
+  padding-bottom: calc(var(--o-space-12) + env(safe-area-inset-bottom, 0px));
+}
+
+/* O que se diz enquanto o ficheiro não chega, ou quando não chegou. É a
+   primeira coisa da coluna e não explica nada por cima dela: a nota da falha
+   fica onde estava a linha da espera, sem o afastamento de uma nota. */
+.regulamento__estado { --o-vao-do-pai: var(--o-space-6); }
+.regulamento__espera {
+  font-size: var(--o-texto-apoio);
+  color: var(--o-text-secondary);
+}
+
+/* "Tentar outra vez" e "Descarregar PDF" do tamanho do rótulo, e não da
+   largura da coluna. */
+.regulamento__accao { align-self: flex-start; }
+.regulamento__accoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--o-space-4);
+}

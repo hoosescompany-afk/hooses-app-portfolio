@@ -1,0 +1,27 @@
+/* ---------------------------------------------------------------------------
+   OS NÚMEROS DE CIMA DE UMA PÁGINA DA GESTÃO (`Indicadores`)
+   ----------------------------------------------------------------------------
+   Quatro numa fila no computador e dois a dois abaixo disso, como os do
+   Painel, e baixos como os do Painel no telemóvel: sem cena, o ícone, a
+   etiqueta, o número e a legenda. Na Utilização e nas Despesas.
+   ------------------------------------------------------------------------ */
+
+.numeros {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--o-space-5);
+}
+@media (min-width: 1024px) {
+  .numeros { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--o-space-6); }
+}
+.numeros__corpo {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--o-space-2);
+  min-width: 0;
+}
+.numeros__corpo > * { margin: 0; }
+.numeros__icone { width: 38px; height: 38px; margin-bottom: var(--o-space-3); }
+/* Um nome no lugar de um número parte em duas linhas, e não sai do cartão. */
+.numeros__valor { overflow-wrap: anywhere; }

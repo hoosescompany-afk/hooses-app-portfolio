@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="pt-PT">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/marca/favicon.svg" />
+    <!--
+      `interactive-widget=resizes-content`: quando o teclado do telemóvel sobe, é a
+      página que encolhe, e não o browser a empurrá-la para cima.
+
+      Por omissão o Android faz o segundo: a página fica do mesmo tamanho e o
+      browser desliza-a para deixar ver o campo. Numa página normal isso é
+      invisível; no Grupo, que tem altura fixa com a barra de escrever colada ao
+      fundo, deixava uma faixa de página entre a barra e o teclado — e levava o
+      selector de conversas para fora do ecrã, sem maneira de o trazer de volta
+      sem fechar o teclado. Com `resizes-content`, o `100dvh` passa a ser o que
+      sobra por cima do teclado: a barra encosta-lhe, o selector fica onde
+      estava, e só a conversa encolhe.
+
+      O iOS ainda não lê este parâmetro e continua a empurrar a página. É o
+      comportamento nativo de lá e nenhuma linha de CSS o muda; o que muda é o
+      `visualViewport` em JavaScript, e só se faz se o incomodar.
+    -->
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content"
+    />
+    <meta name="description" content="Hooses: gestão de arrendamento por quarto." />
+    <title>Hooses</title>
+
+    <!--
+      Exo, que os tokens pedem em tudo. Sem isto a cadeia de --o-font-sans caía
+      no Segoe UI no Windows e a app não era escrita na letra da marca.
+      Pesos 400, 500, 600 e 700, que são os quatro de --o-weight-*.
+    -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Exo:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap"
+    />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

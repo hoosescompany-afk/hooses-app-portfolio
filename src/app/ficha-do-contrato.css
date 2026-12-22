@@ -1,0 +1,93 @@
+/* ---------------------------------------------------------------------------
+   FICHA DO CONTRATO  ·  a página de um contrato (/contratos/:id)
+   ----------------------------------------------------------------------------
+   O sítio único do dinheiro e dos papéis: condições, pagamentos, recibos e
+   documentos. Duas colunas no computador, uma no telemóvel, como a ficha do
+   inquilino. As peças são as de `componentes/Fichas.tsx` e os cartões dos
+   papéis são os das Rendas e dos Documentos do residente; aqui fica a
+   disposição da página e o que muda por as peças viverem em cartões.
+
+   O que as três fichas partilham — o email que parte, o aviso da dívida a
+   texto de apoio, o mês que não parte e o dia em que o dinheiro entrou por
+   baixo dele — está no `gestao.css`, numa regra para as três, e não se
+   repete aqui.
+   ------------------------------------------------------------------------ */
+
+/* O Voltar e o cabeçalho, juntos e colados, como na ficha do inquilino: com o
+   vão da página entre os dois, a ligação lia-se como um bloco solto por cima
+   do título em vez de lhe pertencer. */
+.ficha-do-contrato__topo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--o-space-4);
+}
+
+/* O contrato e quem o assinou à esquerda, a 360; as condições, os pagamentos e
+   os papéis à direita. Duas colunas só acima dos 860, o corte da ficha do
+   inquilino e pela mesma razão: abaixo dele a coluna da direita descia dos
+   440 e as linhas de rótulo e valor partiam. Numa coluna só, os cartões vão
+   pela ordem em que estão escritos, que é a do telemóvel. */
+.ficha-do-contrato {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: var(--o-space-6) var(--o-space-8);
+}
+@media (min-width: 861px) {
+  .ficha-do-contrato { grid-template-columns: 360px minmax(0, 1fr); }
+}
+.ficha-do-contrato__coluna {
+  display: flex;
+  flex-direction: column;
+  gap: var(--o-space-6);
+  min-width: 0;
+}
+
+/* Os painéis brancos sangram até aos bordos do cartão. O corpo de um `.o-card`
+   tem 20 de recuo e não os 24 de um pop-up, e com a regra geral do `casca.css`
+   o painel saía 4 de cada lado. A mesma correcção da ficha do inquilino. */
+.ficha-do-contrato .consumos__conta {
+  margin-inline: calc(var(--o-space-7) * -1);
+  padding-inline: var(--o-space-7);
+}
+
+/* A etiqueta do estado e a sua legenda, no valor de uma linha. Numa coluna
+   estreita a legenda desce para baixo da etiqueta, encostada à direita como
+   ela, em vez de empurrar o painel para fora do cartão. */
+.ficha-do-contrato .consumos__linha .residente__valor {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  row-gap: var(--o-space-1);
+}
+
+/* Onde está a caução, por baixo do valor dela, na mesma coluna: ao lado,
+   "Devolvida a 15 Set 2026 · 800,00 €, 140,00 € retidos" empurrava o valor
+   para fora da linha. Só esta legenda: a do "faltam 25 dias" fica ao lado da
+   data, que é curta. */
+.ficha-do-contrato__por-baixo {
+  display: block;
+  margin-top: var(--o-space-1);
+}
+
+/* Cada titular é um bloco: o nome com a cara e, logo por baixo, o painel dos
+   contactos dele. Mais juntos entre si do que um titular do seguinte, para se
+   ler de quem é cada painel. */
+.ficha-do-contrato__titular {
+  display: flex;
+  flex-direction: column;
+  gap: var(--o-space-4);
+}
+
+/* A ligação para um titular leva a cara dele, e o vão do atalho — feito para
+   um ícone de 16 — deixava o azulejo de 30 encostado ao nome. O vão da
+   `.tabela__pessoa`, como na ficha do inquilino. Só nessas: as da renovação
+   são o atalho de sempre, com a seta, e ficam com o vão de sempre. */
+.ficha-do-contrato .residente__atalho:has(> .pessoa) { gap: var(--o-space-4); }
+
+/* Os alertas legais, à cabeça da coluna do contrato: cada um com o nome e a
+   etiqueta, a frase e as acções, numa pilha; entre dois alertas, o filete das
+   linhas de um painel, para se ler onde acaba um e começa o outro. */
+.ficha-do-contrato__alerta + .ficha-do-contrato__alerta {
+  border-top: 1px solid var(--o-border-subtle);
+  padding-top: var(--o-space-5);
+}

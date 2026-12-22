@@ -1,0 +1,87 @@
+/* ---------------------------------------------------------------------------
+   A ASSINATURA DO PROPRIETÁRIO  ·  na ficha da casa e no pop-up que a carrega
+   ----------------------------------------------------------------------------
+   Ver docs/cadernos/2026-10-07-casa-configuravel.md, secção 3-A, e
+   `componentes/AssinaturaDoProprietario.tsx`.
+
+   Quase tudo é de outros sítios: o painel do proprietário é o das fichas
+   (`.consumos__conta`), o campo do ficheiro é o da biblioteca (`.o-upload`,
+   `.o-dropzone`), como no "Marcar como assinado", a caixa do consentimento é a
+   `.o-choice` do formulário do convite, e o pop-up é a `Folha`. Aqui fica só o
+   que é da assinatura: o valor da linha "Assinatura", e a amostra de como fica
+   no contrato.
+
+   **A amostra é papel**: fundo branco, linha e nome na tinta da folha
+   (`--o-white` e `--o-ink-900`, os primitivos que nenhum tema redefine, como
+   no PDF), porque mostra o contrato, que sai igual em modo claro e em modo
+   escuro. A linha tem os 288 px da linha de assinatura do PDF, e o traço desce
+   um pouco abaixo dela, como lá.
+
+   Só tokens. O texto de apoio vai pelo `--o-texto-apoio`; nada aqui escreve
+   um tamanho de letra.
+   ------------------------------------------------------------------------ */
+
+/* O valor da linha "Assinatura": a assinatura pequena, o dia em que se
+   autorizou e a acção por baixo, encostados à direita como os outros valores
+   do painel. */
+.assinatura {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--o-space-2);
+  --o-vao-do-pai: var(--o-space-2);
+}
+/* Sem assinatura, a linha tem um botão no lugar do valor, e com ela uma
+   imagem: os dois alinham pelo cimo do rótulo, e não pela linha de base, que
+   numa imagem é o fundo dela. */
+.consumos__linha:has(> dd > .assinatura) { align-items: flex-start; }
+.assinatura .nota { text-align: left; }
+
+/* A assinatura no painel: à altura de duas linhas de texto, e nunca mais
+   larga do que dois terços da linha do contrato, para o rótulo caber ao lado
+   num cartão de 360. */
+.assinatura__miniatura {
+  display: block;
+  max-height: var(--o-space-10);
+  max-width: calc(var(--o-space-14) * 2);
+}
+
+/* O pop-up: a linha viva do que se está a fazer, no texto de apoio; vazia, não
+   ocupa o vão da pilha. */
+.assinatura__estado {
+  margin: 0;
+  font-size: var(--o-texto-apoio);
+  color: var(--o-text-secondary);
+}
+.assinatura__estado:empty { margin-top: calc(var(--o-space-5) * -1); }
+
+/* A amostra: o papel com a linha e o nome por baixo. */
+.assinatura__papel {
+  gap: var(--o-space-3);
+  align-items: flex-start;
+}
+.assinatura__linha {
+  display: flex;
+  align-items: flex-end;
+  width: 100%;
+  max-width: calc(var(--o-space-14) * 3);
+  height: var(--o-space-12);
+  border-bottom: 1px solid var(--o-ink-900);
+}
+.assinatura__linha img {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  margin-bottom: calc(var(--o-space-2) * -1);
+}
+.assinatura__nome {
+  font-size: var(--o-texto-apoio);
+  color: var(--o-ink-900);
+}
+
+/* A caixa do consentimento e o erro por baixo dela, juntos. */
+.assinatura__autorizacao {
+  display: flex;
+  flex-direction: column;
+  gap: var(--o-space-3);
+}

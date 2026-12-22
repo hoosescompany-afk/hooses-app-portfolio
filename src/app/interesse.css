@@ -1,0 +1,70 @@
+/* As páginas sem conta dos interessados: o formulário, a confirmação do email e
+   a saída (`paginas/Interesse.tsx`). A moldura, os campos, as opções e a
+   autorização são as do convite (`formulario.css`); aqui fica só o que é deste
+   formulário. */
+
+/* O campo que só um robô preenche: fora do ecrã e fora da ordem do teclado, e
+   não `display: none`, que os robôs genéricos sabem saltar. */
+.interesse__armadilha {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+/* Um grupo de opções com as caixas lado a lado onde cabem: as durações, a
+   ocupação e os canais são curtos. No telemóvel continuam uns por baixo dos
+   outros, com os 44 px de alvo da `.convite__opcao`. */
+.interesse__opcoes-curtas {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--o-space-8);
+}
+.interesse__opcoes-curtas > legend { width: 100%; }
+.interesse__opcoes-curtas > .convite__opcao { width: auto; }
+
+/* O "O mais cedo possível" e o "Ainda não sei", por baixo do campo que
+   substituem. */
+.interesse__alternativa { display: flex; width: 100%; min-height: 44px; align-items: flex-start; }
+
+/* Quem vem consigo e os canais do consentimento: um grupo recuado, que só
+   aparece quando a escolha de cima o pede. */
+.interesse__grupo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--o-space-6);
+  padding-left: var(--o-space-7);
+  border-left: 1px solid var(--o-border-subtle);
+}
+.interesse__grupo > .o-overline { margin: 0; }
+
+/* A informação do art. 13.º, antes do botão, e o aviso completo que abre na
+   mesma página. Texto de apoio, como todo o texto dentro de um cartão. */
+.interesse__informacao {
+  display: flex;
+  flex-direction: column;
+  gap: var(--o-space-4);
+  font-size: var(--o-texto-apoio);
+  color: var(--o-text-secondary);
+}
+.interesse__informacao p { margin: 0; }
+.interesse__abrir-aviso { align-self: flex-start; }
+
+.interesse__aviso {
+  display: flex;
+  flex-direction: column;
+  gap: var(--o-space-5);
+  padding-top: var(--o-space-5);
+  border-top: 1px solid var(--o-border-subtle);
+}
+.interesse__aviso h2 {
+  margin: 0;
+  font-size: var(--o-texto-apoio);
+  font-weight: var(--o-weight-semibold);
+  color: var(--o-text-primary);
+}
+.interesse__aviso ul {
+  margin: 0;
+  padding-left: var(--o-space-7);
+}

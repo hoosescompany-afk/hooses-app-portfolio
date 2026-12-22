@@ -1,0 +1,185 @@
+/* Terminar um contrato
+   Ver docs/cadernos/2026-10-12-terminar-e-renovar.md, secção 2. A folha
+   "Terminar contrato" usa as peças do "Novo contrato" (a barra dos passos, o
+   painel branco, o Voltar em madeira, as opções da folha da casa): aqui fica
+   só o que é dela. */
+
+/* Cada passo, em pilha: as opções, os campos e as notas, com o vão das
+   condições do "Novo contrato". */
+.terminar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--o-space-7);
+  --o-vao-do-pai: var(--o-space-7);
+}
+
+/* O dia de efeito e o "Usar o dia proposto", juntos: o botão é do campo, e
+   não um passo à parte. Fica do tamanho do rótulo. */
+.terminar__efeito {
+  display: flex;
+  flex-direction: column;
+  gap: var(--o-space-3);
+  --o-vao-do-pai: var(--o-space-3);
+}
+.terminar__proposto { align-self: flex-start; }
+
+/* As acções da ficha do contrato — "Terminar contrato", "Desfazer a
+   cessação", "Não renovar" — ficam do tamanho do rótulo, à esquerda, como
+   "Desfazer importação": são raras, e não o que se vem cá fazer. */
+.ficha-do-contrato__accao { align-self: flex-start; }
+
+/* --- A saída ---------------------------------------------------------------
+   A secção "A saída" da ficha do contrato e a folha dela
+   (`SaidaDoContrato.tsx`; caderno, secção 3). A folha é a das folhas da casa
+   (`.folha-da-casa`, os grupos, a escolha com o botão ao lado,
+   `.folha-da-casa__juntar`), o auto é a zona de largar do "Marcar como
+   assinado" (`.assinado__ficheiro`), e o par da vistoria é o das condições
+   (`.condicoes__par`). Aqui fica só a lista dos danos. Só tokens. */
+
+/* Os danos, na secção e na folha: cartões de uma lista, que se elevam
+   (`o-lift`, regra 6) porque o que se carrega vive lá dentro. */
+.saida__danos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--o-space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* Sobre o vidro do pop-up o aro de vidro dos cartões desaparece: ficam com o
+   aro de tinta ténue, como as listas do "Nova casa". */
+.saida__dano { border-color: var(--o-border); }
+.saida__dano-corpo {
+  gap: var(--o-space-6);
+  --o-vao-do-pai: var(--o-space-6);
+}
+/* O nome do dano e de onde vem, com o "Tirar" à direita, pela primeira linha
+   (regra 5). */
+.saida__dano-topo {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--o-space-5);
+  min-width: 0;
+}
+.saida__dano-topo .residente__texto { overflow-wrap: anywhere; }
+.saida__dano-topo > .o-btn { flex: none; }
+/* O valor é um número curto: a caixa fica com a largura de um valor, como os
+   campos curtos do "Importar contrato", e a conta por baixo dela corre a
+   largura toda do cartão. */
+.saida__valor .o-input-group { max-width: 240px; }
+
+/* --- A caução --------------------------------------------------------------
+   A secção "A caução" da ficha do contrato e as folhas dela
+   (`CaucaoDoContrato.tsx`; caderno, secção 4). As contas são os painéis
+   brancos das fichas (`.consumos__conta`, `.consumos__linha`, `.is-forte`), as
+   devoluções são os cartões das listas do residente, a fila dos botões é a da
+   ficha da casa (`.editar-casa__accoes`), o valor congelado e até quando são
+   o par das condições (`.condicoes__par`), e os passos são os do "Terminar
+   contrato". Aqui fica só o que é dela. Só tokens. */
+
+/* Cada bloco da secção — o que se retém, o valor congelado, a devolver — com
+   mais ar por cima do que entre as peças dele, para se ler onde começa. */
+.caucao__bloco { margin-top: var(--o-space-4); }
+
+/* Uma parcela, ou um fecho de consumos, no painel: a descrição e o fundamento
+   empilhados à esquerda, o valor e o que a caução cobre dele à direita, que é
+   valor. O valor não encolhe nem parte; o que cede é o texto. */
+.caucao__parcela dt {
+  display: flex;
+  flex-direction: column;
+  gap: var(--o-space-1);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.caucao__parcela dd {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--o-space-1);
+  text-align: right;
+}
+.caucao__descricao { color: var(--o-text-primary); }
+
+/* O "Desfazer" de uma devolução e o "Tirar" de uma parcela: do tamanho do
+   rótulo, sem ceder ao texto ao lado. */
+.caucao__desfazer { flex: none; }
+
+/* As folhas: uma pilha, com o vão das condições do "Novo contrato". */
+.liquidacao {
+  display: flex;
+  flex-direction: column;
+  gap: var(--o-space-7);
+  --o-vao-do-pai: var(--o-space-7);
+}
+
+/* Um grupo da folha — as parcelas, o valor congelado, as contas, os fechos —:
+   a etiqueta e o que ela abre, mais juntos do que os grupos entre si. */
+.liquidacao__grupo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--o-space-5);
+  --o-vao-do-pai: var(--o-space-5);
+  min-width: 0;
+}
+.liquidacao__grupo > .o-overline,
+.liquidacao__grupo > .o-caption { margin: 0; }
+
+/* As parcelas: cartões de uma lista, que se elevam (`o-lift`, regra 6) porque o
+   que se carrega vive lá dentro. Sobre o vidro do pop-up ficam com o aro de
+   tinta ténue, como os danos da saída e as listas do "Nova casa". */
+.liquidacao__lista {
+  display: flex;
+  flex-direction: column;
+  gap: var(--o-space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.liquidacao__parcela { border-color: var(--o-border); }
+.liquidacao__corpo {
+  gap: var(--o-space-6);
+  --o-vao-do-pai: var(--o-space-6);
+}
+/* O nome da parcela e a cláusula, com o "Tirar" à direita, pela primeira linha
+   (regra 5). */
+.liquidacao__cabeca {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--o-space-5);
+  min-width: 0;
+}
+.liquidacao__cabeca .residente__texto { overflow-wrap: anywhere; }
+
+/* As parcelas tiradas da proposta, que já não contam mas ainda se podem repor:
+   uma linha cada, em texto de apoio, com o "Repor" ao lado, pela primeira
+   linha do texto (a linha de base, regra 5). */
+.liquidacao__tiradas {
+  display: flex;
+  flex-direction: column;
+  gap: var(--o-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.liquidacao__tirada {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--o-space-5);
+  font-size: var(--o-texto-apoio);
+  color: var(--o-text-secondary);
+}
+.liquidacao__tirada > span { min-width: 0; overflow-wrap: anywhere; }
+.liquidacao__tirada > .o-btn { flex: none; }
+.liquidacao__acrescentar { align-self: flex-start; }
+
+/* As folhas da caução vivem dentro da ficha do contrato, cujos painéis sangram
+   20 até ao bordo de um cartão; dentro de um pop-up sangram os 24 do corpo
+   dele, como em todos os pop-ups. */
+.ficha-do-contrato .o-modal .consumos__conta {
+  margin-inline: calc(var(--o-space-8) * -1);
+  padding-inline: var(--o-space-8);
+}

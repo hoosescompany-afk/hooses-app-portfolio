@@ -1,0 +1,126 @@
+/* ---------------------------------------------------------------------------
+   SELECTOR DE PÍLULAS  ·  componentes/Seletor.tsx
+   ----------------------------------------------------------------------------
+   Nasceu no Grupo do residente (as conversas) e passou a ser de toda a app a 6
+   de outubro de 2026, quando os filtros dos Quartos tiveram de seguir as mesmas
+   regras. Eram as classes `.grupo__menu`, `__fila`, `__seta`, `__cara`, `__quem`
+   e `__legenda`, e o que aqui está é o que elas diziam, com o nome trocado.
+   ------------------------------------------------------------------------ */
+
+/* A calha é o `o-segment` da biblioteca, encostada à esquerda e do tamanho do
+   que leva, como as outras barras de filtro da app. Leva as setas dentro: a
+   rolagem sai dela e passa para a fila lá dentro, e quem rola é só a zona entre
+   as duas setas — por isso nenhuma pílula lhes passa por baixo. Esteve a
+   passar, e o símbolo caía em cima do nome de quem estava na ponta. */
+.seletor {
+  display: flex;
+  align-items: center;
+  gap: var(--o-space-2);
+  /* Do tamanho do que leva em qualquer pai: o `justify-self` encosta-a numa
+     grelha (o Grupo) e o `fit-content` impede-a de esticar numa coluna de flex
+     (o cartão dos consumos), onde os filhos esticam por omissão. O segmento da
+     biblioteca é `inline-flex` e escapava a isto por ser em linha; a calha é
+     `flex` porque leva setas e uma fila lá dentro. */
+  justify-self: start;
+  width: fit-content;
+  max-width: 100%;
+  min-width: 0;
+  overflow: hidden;
+}
+.seletor__fila {
+  display: flex;
+  align-items: center;
+  gap: var(--o-space-2);
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  /* Uma pílula escolhida que esteja meio de fora encosta-se inteira ao bordo
+     quando se lá chega, em vez de ficar rente à seta. */
+  scroll-padding: var(--o-space-2);
+}
+.seletor__fila::-webkit-scrollbar { display: none; }
+
+/* O bordo esbatido diz que a pílula está cortada e que a lista continua. Só
+   aparece do lado onde há mesmo mais alguma coisa: um esbatimento permanente é
+   uma decoração, e um corte a direito com nada para além dele parece um erro.
+   A máscara só lê a opacidade, e por isso vai o token e não um hex. */
+.seletor__fila[data-mais-esq] {
+  mask-image: linear-gradient(to right, transparent 0, var(--o-white) 20px);
+}
+.seletor__fila[data-mais-dir] {
+  mask-image: linear-gradient(to right, var(--o-white) calc(100% - 20px), transparent 100%);
+}
+.seletor__fila[data-mais-esq][data-mais-dir] {
+  mask-image: linear-gradient(
+    to right, transparent 0, var(--o-white) 20px,
+    var(--o-white) calc(100% - 20px), transparent 100%);
+}
+
+/* A seta não tem fundo próprio em repouso, de propósito: está pousada no vidro
+   da calha, e uma segunda superfície ali fazia dela um controlo à parte em vez
+   da ponta da calha. */
+.seletor__seta {
+  display: grid; place-items: center; flex: none;
+  width: 28px; height: 28px;
+  border: 0;
+  border-radius: var(--o-shape-control);
+  background: transparent;
+  color: var(--o-text-secondary);
+  cursor: pointer;
+  transition: background var(--o-dur-hover) ease, color var(--o-dur-hover) ease;
+}
+@media (hover: hover) {
+  .seletor__seta:hover { background: var(--o-glass-bg-soft); color: var(--o-accent); }
+}
+
+/* Os itens não encolhem: numa casa de cinco, o `flex-shrink` por omissão
+   espremia-os todos até o nome não caber, em vez de deixar a calha rolar. */
+.seletor__fila .o-segment__item { flex: none; }
+
+/* A cara de cada pílula: um ícone, ou a inicial do nome. Os 26 píxeis são o
+   que deixa a pílula à altura dos segmentos das outras páginas em vez de a
+   engordar. Enche-se de acento na escolhida, seja ela um separador
+   (`aria-selected`) ou uma escolha de filtro (`aria-checked`). */
+.seletor__cara {
+  display: grid; place-items: center; flex: none;
+  width: 26px; height: 26px;
+  margin-left: calc(var(--o-space-3) * -1);
+  border-radius: var(--o-radius-full);
+  background: var(--o-surface-active);
+  color: var(--o-text-secondary);
+  font-size: var(--o-text-xs);
+  font-weight: var(--o-weight-semibold);
+}
+/* Com fotografia, a imagem enche a cara e fica redonda com ela. */
+.seletor__cara { overflow: hidden; }
+.seletor__cara img { width: 100%; height: 100%; object-fit: cover; }
+.seletor__fila .o-segment__item[aria-selected="true"] .seletor__cara,
+.seletor__fila .o-segment__item[aria-checked="true"] .seletor__cara {
+  background: var(--o-accent);
+  color: var(--o-accent-on);
+}
+
+/* Nome em cima, legenda em baixo, encostados à esquerda dentro da pílula. O
+   `line-height: 1` nos dois é o que impede a pílula de crescer o dobro: o que
+   separa as duas linhas é o vão declarado e mais nada. */
+.seletor__quem {
+  display: flex; flex-direction: column; align-items: flex-start;
+  gap: 2px; min-width: 0;
+  line-height: 1;
+}
+
+/* **Dez píxeis, e é o único sítio da app.** Está um degrau abaixo do fundo da
+   escala e por isso tem de estar escrito: ver a tabela de excepções do
+   `ESCALA-DE-TEXTO.md`. A legenda não é para ler, é para desempatar dois nomes
+   parecidos de relance, e a 12 empatava em peso com o próprio nome dentro de
+   uma pílula de trinta e poucos píxeis de alto. Só o Grupo a usa. */
+.seletor__legenda {
+  font-size: var(--o-texto-micro);
+  font-weight: var(--o-weight-regular);
+  letter-spacing: 0;
+  color: var(--o-text-tertiary);
+}
+/* Na pílula escolhida herda o acento e recua pela opacidade, para o par
+   continuar a ler-se como um só e não como duas palavras de cores diferentes. */
+.o-segment__item[aria-selected="true"] .seletor__legenda,
+.o-segment__item[aria-checked="true"] .seletor__legenda { color: inherit; opacity: 0.72; }

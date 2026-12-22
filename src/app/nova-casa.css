@@ -1,0 +1,157 @@
+/* ---------------------------------------------------------------------------
+   NOVA CASA  ·  o pop-up que regista uma casa
+   ----------------------------------------------------------------------------
+   Ver docs/cadernos/2026-10-07-casa-configuravel.md, secção 2, e
+   `componentes/FolhaDaNovaCasa.tsx`.
+
+   Quase tudo é de outros sítios, e de propósito: a folha é a do "Novo
+   contrato" — a barra dos passos (`.passos`, com o tamanho de
+   `.novo-contrato__passos`), o painel branco de cada passo (`.marcar__ecra`),
+   o Voltar em madeira (`.marcar__voltar`), a lista do "A seguir"
+   (`.novo-contrato__seguir`) —, os pares de campos e o total de cada quarto
+   são os das condições (`.condicoes__par`, `.condicoes__total`, e o "€" dentro
+   do campo, `.condicoes__sufixo`), o número de quartos é o `.o-number` da
+   biblioteca, os cartões são os das listas, e os campos e as caixas são os da
+   biblioteca. Aqui fica só a disposição do que é novo: a pilha de cada passo,
+   os quatro valores de cada quarto, as listas do senhorio e o formulário do
+   proprietário novo.
+
+   Só tokens. O texto de apoio vai pelo `--o-texto-apoio` das regras da casca
+   (as legendas e as dicas dentro de um pop-up já lá estão).
+   ------------------------------------------------------------------------ */
+
+/* Cada passo é uma pilha, e as notas descontam o vão dela (`.nota`, no
+   casca.css), para ficarem ao mesmo afastamento do que explicam em toda a
+   app. */
+.nova-casa__ecra {
+  display: flex;
+  flex-direction: column;
+  gap: var(--o-space-7);
+  --o-vao-do-pai: var(--o-space-7);
+}
+.nova-casa__ecra > .o-body { margin: 0; }
+
+/* Um campo que leva pouco — a tipologia, a renda de uma casa inteira — fica com
+   a largura de um valor, em vez de atravessar o pop-up. */
+.nova-casa__curto { max-width: 240px; }
+
+/* No iPhone, um campo de data escreve o valor ao centro, e era o único da
+   coluna a não começar à esquerda. */
+.nova-casa input[type="date"]::-webkit-date-and-time-value { text-align: left; }
+
+/* --- As opções: o regime -------------------------------------------------------
+   Uma por linha, cada uma com a linha inteira por alvo, como o tipo de
+   documento do formulário do convite. A caixa redonda fica na primeira linha do
+   texto: o `.o-choice` alinha pelo topo, e o recuo de cima e de baixo dá os 44
+   sem a centrar. */
+.nova-casa__opcoes {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.nova-casa__opcoes > legend {
+  padding: 0;
+  margin-bottom: var(--o-space-2);
+}
+.nova-casa__opcao {
+  display: flex;
+  width: 100%;
+  min-height: 44px;
+  padding-block: var(--o-space-4);
+}
+
+/* --- Os quartos ---------------------------------------------------------------- */
+
+/* O número de quartos: o `.o-number` da biblioteca, do tamanho do que leva. Os
+   botões de menos e de mais são botões de ícone, e levam o raio dos controlos
+   como todos os outros (`CLAUDE.md`, "Forma"); o número que se escreve sobe a
+   16 no telemóvel, como em qualquer campo (`ESCALA-DE-TEXTO.md`). */
+.nova-casa__quantos { align-self: flex-start; }
+.nova-casa__quantos .o-number__step { border-radius: var(--o-shape-control); }
+@media (max-width: 640px) {
+  .nova-casa__quantos .o-number__input { font-size: var(--o-text-lg); }
+}
+
+/* Cada quarto é um grupo: a etiqueta com o nome, o campo do nome, os quatro
+   valores e o total, que fecha o grupo com o seu filete. O `fieldset` perde a
+   moldura do navegador; o que agrupa é a etiqueta e o vão. */
+.nova-casa__quarto {
+  display: flex;
+  flex-direction: column;
+  gap: var(--o-space-5);
+  --o-vao-do-pai: var(--o-space-5);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.nova-casa__quarto > legend {
+  margin-bottom: var(--o-space-4);
+  padding: 0;
+}
+/* Um quarto separa-se do de cima mais do que os campos dentro dele se separam
+   uns dos outros, para se ler onde acaba um e começa o outro. */
+.nova-casa__quarto + .nova-casa__quarto { margin-top: var(--o-space-4); }
+.nova-casa__aplicar { align-self: flex-start; }
+
+/* As três parcelas numa fila, como as condições do "Novo contrato"
+   (`.condicoes__rubricas`): lêem-se juntas, e os valores são curtos. O plafond
+   saiu a 25 de outubro de 2026, que é a provisão. */
+.nova-casa__rubricas {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--o-space-5);
+}
+
+/* --- O senhorio ---------------------------------------------------------------- */
+
+.nova-casa__seccao {
+  display: flex;
+  flex-direction: column;
+  gap: var(--o-space-5);
+  --o-vao-do-pai: var(--o-space-5);
+}
+.nova-casa__seccao > .o-overline { margin: 0; }
+
+/* As listas de cartões: os proprietários escolhidos, os que se podem escolher e
+   os espaços. Sobre o branco do painel, o aro de vidro dos cartões desaparece,
+   e ficam com o aro de tinta ténue das escolhas da reserva. */
+.nova-casa__lista {
+  display: flex;
+  flex-direction: column;
+  gap: var(--o-space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.nova-casa__lista > .o-caption { margin: 0; }
+.nova-casa__lista .o-card { border-color: var(--o-border); }
+.nova-casa__escolher .residente__seta { margin-left: auto; }
+.nova-casa__acrescentar { align-self: flex-start; }
+
+/* O proprietário novo: um formulário dentro do passo, numa caixa com o raio dos
+   cartões, para se ver onde começa e acaba o que se acrescenta com o seu
+   próprio botão. */
+.nova-casa__novo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--o-space-6);
+  --o-vao-do-pai: var(--o-space-6);
+  padding: var(--o-space-7);
+  border: 1px solid var(--o-border);
+  border-radius: var(--o-shape-card);
+}
+.nova-casa__novo > .o-overline,
+.nova-casa__novo > .o-caption { margin: 0; }
+
+/* Os campos dele são os da folha "Editar proprietário" (`CamposDoProprietario`),
+   com os blocos de `folhas-da-casa.css` (`.folha-da-casa__grupo`). */
+
+.nova-casa__accoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--o-space-4);
+}

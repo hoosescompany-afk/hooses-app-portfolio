@@ -1,0 +1,29 @@
+/* ---------------------------------------------------------------------------
+   A FOLHA DE RESERVA  ·  o painel de cada passo, em pilha
+   ----------------------------------------------------------------------------
+   Desde a casa configurável (12 de outubro de 2026) o passo do dia abre com o
+   que a casa decidiu — até quando se marca, o limite do quarto —, e o passo da
+   hora de um bloco de dias diz quando a reserva acaba. São notas por cima da
+   escolha que explicam, e não por baixo como as outras da app, porque se dizem
+   antes de se escolher.
+
+   A nota afasta-se do que está por cima dela (`--o-nota-acima`, em casca.css).
+   No topo do painel não há nada por cima, e o afastamento que falta é o de
+   baixo: sem ele a nota encostava ao calendário. O painel passa a pilha, com o
+   vão das pilhas, e a primeira nota encosta ao topo, como no "Novo contrato"
+   (`.novo-contrato__unidades`). Vale também para a nota da casa de cada espaço,
+   que já vivia ali e encostava à escolha da mesma maneira.
+
+   Uma classe própria e não a `.marcar__ecra`: o "Novo contrato" usa o mesmo
+   painel e tem a sua pilha, com outro vão.
+   ------------------------------------------------------------------------ */
+.marcar__pilha {
+  display: flex;
+  flex-direction: column;
+  gap: var(--o-space-5);
+  --o-vao-do-pai: var(--o-space-5);
+}
+.marcar__pilha > .nota:first-child { margin-top: 0; }
+/* O "não há horas" já tinha o seu afastamento da grelha por baixo; numa pilha
+   é o vão que o dá, e os dois somavam-se. */
+.marcar__pilha > .marcar__vazio { margin: 0; }

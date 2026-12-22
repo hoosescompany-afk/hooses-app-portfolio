@@ -1,0 +1,118 @@
+/* ---------------------------------------------------------------------------
+   RECHEIO E INTERVENÇÕES  ·  a terceira secção das Definições
+   ----------------------------------------------------------------------------
+   Ver docs/cadernos/2026-10-11-modelos-e-importar-contrato.md, "O que muda a
+   12 de outubro de 2026". A secção (`componentes/SeccaoDoRecheio.tsx`) e os
+   pop-ups dela (`componentes/FolhasDoRecheio.tsx`).
+
+   Quase tudo é de outros sítios, e de propósito, como na edição da ficha da
+   casa (`editar-casa.css`, `folhas-da-casa.css`): a secção é a `Seccao` das
+   fichas; as listas são o painel branco com as linhas das listas da ficha da
+   casa (`.consumos__conta.ficha-da-casa__lista`, `.ficha-da-casa__linha`,
+   `.ficha-da-casa__nome`), que não se elevam porque são linhas e não cartões;
+   a frase do que se fez é a do percurso do rascunho (`.percurso__feito`,
+   `.percurso__frase`); os botões da secção vão numa linha à esquerda
+   (`.editar-casa__accoes`); as folhas são a `Folha` com os campos e as opções
+   das folhas da casa (`.folha-da-casa`, `__grupo`, `__opcoes`), e a pergunta
+   de retirar é a do Apagar de um espaço (`.editar-casa__confirmacao`,
+   `.ficha__eliminar`). Aqui fica só a disposição do que é novo.
+
+   Só tokens. O texto de apoio vai pelo `--o-texto-apoio`; nada aqui escreve um
+   tamanho de letra em píxeis.
+   ------------------------------------------------------------------------ */
+
+/* O que a secção é, por baixo do título: texto de apoio, como o subtítulo de
+   uma página. */
+.recheio__intro {
+  margin: 0;
+  max-width: var(--o-measure);
+  font-size: var(--o-texto-apoio);
+  color: var(--o-text-secondary);
+}
+
+/* --- As duas partes: o recheio-tipo e as intervenções -------------------------
+   Cada uma é uma pilha — o título, as listas, o botão —, mais afastada do que
+   vem antes do que as linhas dela entre si: é outro assunto. */
+.recheio__parte {
+  display: flex;
+  flex-direction: column;
+  gap: var(--o-space-6);
+  --o-vao-do-pai: var(--o-space-6);
+  min-width: 0;
+  margin-top: var(--o-space-5);
+}
+
+/* O título da parte e quantas linhas tem, na mesma linha enquanto couberem.
+   Pela linha de base, para o número se ler como legenda do título. */
+.recheio__cabeca-da-parte {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--o-space-2) var(--o-space-5);
+}
+/* Um título de cartão: 14, do tamanho dos outros (`ESCALA-DE-TEXTO.md`, 3). */
+.recheio__titulo {
+  margin: 0;
+  font-size: var(--o-text-md);
+  font-weight: var(--o-weight-semibold);
+}
+.recheio__legenda {
+  margin: 0;
+  font-size: var(--o-texto-apoio);
+  color: var(--o-text-tertiary);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Uma categoria: o nome em caixa alta por cima da tabela dela, como no
+   regulamento, e o lápis à direita; o painel logo a seguir, mais perto do nome
+   do que da categoria seguinte. */
+.recheio__categoria {
+  display: flex;
+  flex-direction: column;
+  gap: var(--o-space-3);
+  min-width: 0;
+}
+/* O lápis alinha pela primeira linha do nome (regra 5), e não pelo meio dele:
+   um nome comprido parte em duas no telemóvel. O recuo de cima põe a primeira
+   linha da etiqueta a meio do botão de 30. */
+.recheio__cabeca {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--o-space-4);
+}
+.recheio__cabeca > .recheio__nome-da-categoria {
+  min-width: 0;
+  margin: 0;
+  padding-top: var(--o-space-3);
+}
+.recheio__cabeca > .o-btn { flex: none; }
+
+/* --- As linhas ----------------------------------------------------------------
+   O nome à esquerda e o valor à direita (os números alinham à direita nas
+   listas), a seta no fim. Pela primeira linha, e não pelo meio: o nome de uma
+   intervenção parte em duas ou três linhas no telemóvel, e o valor e a seta
+   ficam com a primeira. */
+/* Com as duas classes, para vencer o `.residente__item` do casca.css venha
+   este ficheiro antes ou depois dele. */
+.ficha-da-casa__linha.recheio__linha { align-items: flex-start; }
+.recheio__linha .residente__seta { margin-top: var(--o-space-1); }
+.recheio__valor {
+  flex: none;
+  font-size: var(--o-texto-apoio);
+  font-weight: var(--o-weight-medium);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--o-text-primary);
+}
+
+/* A última linha de cada lista acrescenta uma: o mais e o rótulo a acento,
+   juntos, como uma ligação, e sem seta — não leva a sítio nenhum, abre a
+   folha de uma linha nova. */
+.ficha-da-casa__linha.recheio__acrescentar { gap: var(--o-space-3); }
+.recheio__acrescentar .o-icon { flex: none; color: var(--o-accent); }
+
+/* O fim da secção: "Voltar aos valores do Regulamento", ou de onde vêm os
+   valores quando não há nada mudado. */
+.recheio__origem { margin-top: var(--o-space-2); }

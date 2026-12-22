@@ -1,0 +1,334 @@
+/* ---------------------------------------------------------------------------
+   PAINEL DO GESTOR
+   ----------------------------------------------------------------------------
+   Os quatro indicadores do topo e, por baixo, o "A completar", o gráfico das
+   rendas e a atividade recente (caderno `docs/cadernos/2026-10-12-painel.md`).
+   Ficheiro próprio enquanto o resto do lado da gestão vive no `gestao.css`.
+   ------------------------------------------------------------------------ */
+
+/* As duas ações do cabeçalho lado a lado, a primária à direita, na ponta para
+   onde o olho acaba. No telemóvel ocupam a largura e dividem-na: a casca já põe
+   cada botão do cabeçalho a 100 %, e sem isto o segundo descia para baixo do
+   primeiro. */
+.painel__accoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--o-space-4);
+}
+@media (max-width: 560px) {
+  .painel__accoes { width: 100%; flex-wrap: nowrap; }
+  .painel__accoes .o-btn { flex: 1 1 0; width: auto; min-width: 0; }
+}
+
+/* Quatro numa fila no computador e dois a dois abaixo disso — e nunca três e
+   um. Com `auto-fit` a grelha passava por três colunas numa janela de portátil
+   e deixava o quarto cartão sozinho por baixo, que se lê como um que sobrou. Os
+   cortes são da largura da janela porque é ela que decide quantos cabem com o
+   número e a cena lado a lado (cerca de 240 cada).
+
+   No telemóvel foram um por linha até 12 de outubro de 2026, cada um com a
+   cena inteira: quatro cartões de 150 px empurravam o "A completar" para o
+   quarto ecrã, e o Painel abria com quatro números e nada para fazer. O Bruno
+   deixou a escolha à obra ("faz como achares mais intuitivo"), e ficaram dois a
+   dois e baixos, como no desenho de referência: os quatro cabem em meio ecrã e
+   o que espera pela gestão aparece logo a seguir. Sem a cena — ver mais abaixo. */
+.painel__indicadores {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--o-space-5);
+}
+@media (min-width: 600px) {
+  .painel__indicadores { gap: var(--o-space-6); }
+}
+/* Quatro só a partir de 1280: abaixo disso cada cartão ficava com menos de 250
+   de largura útil, e o total das rendas ("3 260,00 € / 4 870,00 €") partia em
+   dois mesmo com o texto a usar o cartão todo. */
+@media (min-width: 1280px) {
+  .painel__indicadores { grid-template-columns: repeat(4, 1fr); }
+}
+
+/* O cartão é o vidro da biblioteca. O `isolation` abre um contexto de
+   empilhamento só dele, para a cena poder ir para trás do texto (`z-index`
+   negativo) sem ir para trás do próprio vidro. */
+.indicador {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  /* Sem altura mínima, dois por fila davam cartões de 117 px, e a cena 3:2
+     ficava reduzida a uma faixa do meio: as casas sem telhado, a lâmpada sem
+     fio. */
+  min-height: 9.5rem;
+}
+
+/* A cena ocupa o cartão inteiro, desde 7 de outubro de 2026: o Bruno achou
+   que as imagens ficavam com pouca área e a parte branca com área a mais.
+   Começava a três quartos do cartão e só se lia a partir dos 64 %; as figuras
+   ficaram maiores e o cartão deixou de ter uma metade só de vidro.
+   A máscara só lê a opacidade — a cor dela não conta, e por isso vai um token
+   e não um hex. O esbatimento é para o vidro, e é a atmosfera que se vê
+   através dele, e não uma cor de fundo inventada para a imagem desaparecer.
+   As ilustrações têm o assunto no terço da direita e uma parede lisa à
+   esquerda, e é a parede que fica por trás do texto. */
+.indicador__cena {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* Um cartão é mais largo do que a ilustração, e o `cover` corta-a em cima e
+     em baixo. Ao centro cortava o alto da cabeça da Mónica e do Mário nos
+     cartões largos; a 12 % do topo as cabeças ficam todas, com folga, e o que
+     se perde é o chão, que além disso é o índigo mais escuro da cena e era o
+     que ficava por trás dos números. */
+  object-position: right 12%;
+  /* O esbatimento é ancorado em píxeis e não na largura da imagem. O texto tem
+     largura fixa — a etiqueta e o número acabam a menos de 150 px da esquerda
+     em qualquer cartão —, e uma máscara em percentagem caía-lhe em cima nos
+     cartões estreitos (os quatro por linha, a 298 px) e deixava parede branca
+     a mais nos largos. Assim a faixa do texto fica protegida em todos, e a
+     imagem fica com o resto do cartão, seja ele qual for.
+     Esta camada é a desfocada: tinge o cartão desde a margem, a 12 % — não
+     há fronteira entre o vidro e a imagem, que era onde o olho via a
+     transição —, e chega à imagem inteira a 240 px, ou a 55 % num cartão largo.
+     A curva é a quíntica (6t⁵ − 15t⁴ + 10t³), e não a de Hermite: arranca e
+     chega sem aceleração, e por isso não se vê onde a passagem começa nem onde
+     acaba. Onze pontos, do token branco a várias opacidades. */
+  --de: 70px;
+  --ate: max(240px, 55%);
+  --esbatimento: linear-gradient(to right,
+    color-mix(in srgb, var(--o-white) 12%, transparent) 0%,
+    color-mix(in srgb, var(--o-white) 12%, transparent) var(--de),
+    color-mix(in srgb, var(--o-white) 12.8%, transparent) calc(var(--de) + (var(--ate) - var(--de)) * 0.1),
+    color-mix(in srgb, var(--o-white) 17.1%, transparent) calc(var(--de) + (var(--ate) - var(--de)) * 0.2),
+    color-mix(in srgb, var(--o-white) 26.4%, transparent) calc(var(--de) + (var(--ate) - var(--de)) * 0.3),
+    color-mix(in srgb, var(--o-white) 39.9%, transparent) calc(var(--de) + (var(--ate) - var(--de)) * 0.4),
+    color-mix(in srgb, var(--o-white) 56%, transparent) calc(var(--de) + (var(--ate) - var(--de)) * 0.5),
+    color-mix(in srgb, var(--o-white) 72.1%, transparent) calc(var(--de) + (var(--ate) - var(--de)) * 0.6),
+    color-mix(in srgb, var(--o-white) 85.7%, transparent) calc(var(--de) + (var(--ate) - var(--de)) * 0.7),
+    color-mix(in srgb, var(--o-white) 94.9%, transparent) calc(var(--de) + (var(--ate) - var(--de)) * 0.8),
+    color-mix(in srgb, var(--o-white) 99.2%, transparent) calc(var(--de) + (var(--ate) - var(--de)) * 0.9),
+    var(--o-white) var(--ate));
+  -webkit-mask-image: var(--esbatimento);
+  mask-image: var(--esbatimento);
+  pointer-events: none;
+  user-select: none;
+}
+
+/* A cena vai em duas camadas, com a mesma geometria, por decisão do Bruno a 6
+   de outubro de 2026. Com uma só, a meio do esbatimento via-se o assunto — a
+   árvore, a planta, as chaves — meio transparente por cima do vidro branco, e
+   isso lia-se como um véu de leite sobre a imagem: o "degradê tão branco e
+   brusco".
+
+   Por baixo, a cena desfocada: é ela que faz a passagem do vidro para a cor, e
+   uma passagem sem pormenor lê-se como luz e não como névoa. Por cima, a cena
+   nítida, que só começa depois da faixa do texto — a 130 px, ou a 30 % num
+   cartão largo — e está inteira a 210 px, ou a 68 %. A desfocada vai sempre à
+   frente dela, e por isso o pormenor ganha foco já dentro da cor da própria
+   cena, e nunca por cima do branco.
+
+   Medido no browser a 375, 430, 900, 1336 e 1700 px, com a conta da cor que
+   fica por trás de cada letra: nenhum texto dos quatro cartões desce dos 5,6
+   de contraste. Antes desta mudança havia a etiqueta das Rendas a 3,0 e o
+   denominador delas a 1,1 nos cartões estreitos, por cima da cadeira do
+   Mário. */
+.indicador__cena--desfocada {
+  z-index: -2;
+  filter: blur(18px) saturate(1.1);
+}
+.indicador__cena--nitida {
+  --de: max(130px, 30%);
+  --ate: max(210px, 68%);
+  --esbatimento: linear-gradient(to right,
+    transparent var(--de),
+    color-mix(in srgb, var(--o-white) 0.9%, transparent) calc(var(--de) + (var(--ate) - var(--de)) * 0.1),
+    color-mix(in srgb, var(--o-white) 5.8%, transparent) calc(var(--de) + (var(--ate) - var(--de)) * 0.2),
+    color-mix(in srgb, var(--o-white) 16.3%, transparent) calc(var(--de) + (var(--ate) - var(--de)) * 0.3),
+    color-mix(in srgb, var(--o-white) 31.7%, transparent) calc(var(--de) + (var(--ate) - var(--de)) * 0.4),
+    color-mix(in srgb, var(--o-white) 50%, transparent) calc(var(--de) + (var(--ate) - var(--de)) * 0.5),
+    color-mix(in srgb, var(--o-white) 68.3%, transparent) calc(var(--de) + (var(--ate) - var(--de)) * 0.6),
+    color-mix(in srgb, var(--o-white) 83.7%, transparent) calc(var(--de) + (var(--ate) - var(--de)) * 0.7),
+    color-mix(in srgb, var(--o-white) 94.2%, transparent) calc(var(--de) + (var(--ate) - var(--de)) * 0.8),
+    color-mix(in srgb, var(--o-white) 99.1%, transparent) calc(var(--de) + (var(--ate) - var(--de)) * 0.9),
+    var(--o-white) var(--ate));
+}
+
+/* O texto fica na faixa que a máscara protege: 150 px a partir da margem do
+   corpo. O número e o denominador cabem juntos quando cabem ("13 / 15"), e o
+   denominador desce para a linha de baixo quando não cabem ("4 610,00 €",
+   e por baixo "/ 5 820,00 €"). Até 7 de outubro de 2026 o texto usava a
+   largura toda e o total só partia quando o cartão acabava, porque partir com
+   espaço de sobra lia-se como dois números; com a cena a ocupar o cartão
+   inteiro esse espaço é dela, e o denominador por cima da cadeira do Mário
+   ficava ilegível. */
+.indicador__corpo {
+  gap: var(--o-space-3);
+}
+.indicador__corpo > * { margin: 0; }
+.indicador__valor { max-width: 150px; }
+
+/* A etiqueta vai na cor secundária, a do denominador, e não na terciária da
+   `.o-overline`. É o único texto da app em caixa alta que se lê por cima de
+   uma ilustração: na terciária dava 4,5 de contraste sobre o vidro sozinho, no
+   limite, e qualquer parede por trás fazia-a descer — e a cena só pôde chegar
+   até ao texto porque a etiqueta deixou de estar no limite. O tamanho, o peso
+   e o espaçamento são os da biblioteca. */
+.indicador__corpo > .o-overline { color: var(--o-text-secondary); }
+
+/* O azulejo do residente, tal como está, um passo mais afastado da etiqueta do
+   que as linhas de texto entre si: é o ponto de partida do cartão e não mais
+   uma linha dele. */
+.indicador__icone { margin-bottom: var(--o-space-3); }
+
+/* O denominador é o contexto do número e não outro número: texto de apoio,
+   secundário, na mesma linha de base. */
+.indicador__valor { align-items: baseline; gap: var(--o-space-2) var(--o-space-3); }
+.indicador__de {
+  font-size: var(--o-texto-apoio);
+  font-weight: var(--o-weight-medium);
+  color: var(--o-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+/* O ícone fica em cima e o par etiqueta e número assenta no fundo do cartão:
+   os quatro números alinham na mesma linha mesmo quando um parte em duas e os
+   outros não, e o ar fica entre o ícone e a etiqueta e não por baixo do
+   número. Sem legenda por baixo, o número é a última coisa do cartão. */
+.indicador__corpo { flex: 1; }
+.indicador__corpo > .o-overline { margin-top: auto; }
+
+/* No telemóvel, dois a dois, o cartão tem 160 px de largura, e a faixa que a
+   máscara protege para o texto (130 a 150 px) é quase o cartão todo: a cena
+   ficava escondida atrás da etiqueta e do número, e o que se via dela era a
+   ponta de um cotovelo. Sai, e o cartão fica só vidro, com o azulejo do ícone
+   a dar o tema, como os cartões do residente. Também não ficou um por linha e
+   baixo, com a cena: num cartão largo e baixo a ilustração 3:2 fica reduzida a
+   uma faixa do meio — as casas sem telhado —, que foi o que o Bruno recusou a
+   6 de outubro. O azulejo desce a 38, o das linhas do Painel. A cena não se
+   esconde aqui: o `Indicador` nem a desenha (`INDICADORES_SEM_CENA`), para o
+   telemóvel não descarregar quatro imagens que não mostra. */
+@media (max-width: 599px) {
+  .indicador { min-height: 0; }
+  .indicador__icone { width: 38px; height: 38px; margin-bottom: var(--o-space-2); }
+  .indicador__valor { max-width: none; }
+}
+
+/* ---------------------------------------------------------------------------
+   O CORPO  ·  Os alertas legais e o A completar, as rendas e a atividade
+   ------------------------------------------------------------------------ */
+
+/* Numa coluna, pela ordem das perguntas: o que tenho de fazer, como vão as
+   rendas, o que se passou. É a ordem do código, e a do telemóvel. Com largura
+   para duas, o gráfico e a atividade ficam na coluna larga e o "A completar"
+   na estreita, ao lado dos dois: é uma lista que se lê de cima a baixo, e ao
+   lado do gráfico fica à altura dos olhos sem empurrar o gráfico para baixo.
+   O corte é o dos quatro indicadores numa fila, para as duas colunas de baixo
+   nascerem com a mesma grelha de cima: três indicadores sobre o gráfico, um
+   sobre a lista. */
+.painel__corpo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--o-space-6);
+  align-items: start;
+}
+@media (min-width: 1280px) {
+  /* A segunda linha é a que estica: o "A completar" ocupa as duas, e sem isto
+     a grelha repartia a altura dele pelas duas linhas e abria um buraco entre
+     o gráfico e a atividade. */
+  .painel__corpo {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    grid-template-areas:
+      "rendas tarefas"
+      "atividade tarefas";
+  }
+  .painel__rendas { grid-area: rendas; }
+  .painel__afazer { grid-area: tarefas; }
+  .painel__atividade { grid-area: atividade; }
+}
+
+/* Os alertas legais e o "A completar", um por baixo do outro, com o vão do
+   corpo: é a coluna do que há para fazer, que no computador ocupa as duas
+   linhas da direita e no telemóvel vem logo a seguir aos números. */
+.painel__afazer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--o-space-6);
+  min-width: 0;
+}
+
+/* O título, a lista e o "Mostrar" com o vão de um gráfico entre si, para os
+   três cartões de baixo terem o mesmo ritmo. */
+.painel__cartao { gap: var(--o-space-6); }
+.painel__cartao > * { margin: 0; }
+.painel__cartao .o-badge { flex: none; }
+
+/* As linhas num painel branco, separadas por um filete, como os contratos da
+   ficha do inquilino. O painel é um contentor: as linhas arrumam-se pela
+   largura dele, e não pela do ecrã, porque o mesmo cartão é largo no
+   telemóvel e estreito na coluna da direita do computador. */
+.painel__lista { list-style: none; gap: 0; padding-block: var(--o-space-2); container-type: inline-size; }
+.painel__lista > li + li { border-top: 1px solid var(--o-border-subtle); }
+.painel__linha {
+  align-items: flex-start;
+  padding-block: var(--o-space-5);
+  gap: var(--o-space-5);
+}
+
+/* O azulejo do ícone a 38, e não a 48 das listas: aqui é uma linha de um
+   painel, e a 48 os ícones ganhavam ao texto. Alinha pela primeira linha do
+   texto (regra 5), e por isso a linha alinha pelo topo e não pelo meio. */
+.painel__icone { width: 38px; height: 38px; }
+.painel__linha .residente__seta { align-self: center; }
+
+.painel__titulo {
+  font-size: var(--o-texto-apoio);
+  font-weight: var(--o-weight-semibold);
+  color: var(--o-text-primary);
+}
+@media (hover: hover) and (pointer: fine) {
+  .painel__linha:hover .painel__titulo {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+}
+
+/* À direita, o montante ou a etiqueta e, por baixo, a legenda de valor, como
+   o estado e a legenda nos cartões dos Contratos. Uma etiqueta não parte. */
+.painel__direita {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--o-space-1);
+  flex: none;
+  text-align: right;
+}
+.painel__direita .o-badge { white-space: nowrap; }
+.painel__valor {
+  font-size: var(--o-texto-apoio);
+  font-weight: var(--o-weight-semibold);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Num painel estreito — o telemóvel, ou a coluna da direita do computador — o
+   lado direito desce para baixo do texto, alinhado com ele, e a etiqueta e a
+   legenda ficam numa linha: ao lado do texto, a coluna da etiqueta espremia
+   "O esquentador não acende" numa palavra por linha. */
+@container (max-width: 520px) {
+  .painel__linha { flex-wrap: wrap; row-gap: var(--o-space-3); }
+  .painel__linha .residente__texto { flex: 1 1 calc(100% - 38px - 16px - 2 * var(--o-space-5)); }
+  .painel__direita {
+    order: 3;
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--o-space-4);
+    margin-left: calc(38px + var(--o-space-5));
+    text-align: left;
+  }
+}
+
+.painel__mais { align-self: flex-start; }
+.painel__vazio { color: var(--o-text-secondary); }

@@ -1,0 +1,137 @@
+/* ---- A ficha de um interessado e as suas folhas -----------------------------
+   Caderno `docs/cadernos/2026-11-18-interessados.md`. A ficha é uma `Folha` com
+   as secções de sempre (`Seccao`, o painel branco `.consumos__conta` e os botões
+   de cada secção em `.editar-casa__accoes`); aqui fica só o que é dela: a
+   pergunta "Enviou?", os avisos com gestos, os quartos que servem e o
+   histórico. Os textos de apoio vão pelo token (`--o-texto-apoio`), como manda
+   a escala de texto.
+   ------------------------------------------------------------------------ */
+
+/* "Abriu … Enviou?": a única coisa da ficha que espera por uma resposta, num
+   painel branco à cabeça, com o filete de acento das respostas da gestão. */
+.interessado__enviou {
+  display: flex;
+  flex-direction: column;
+  gap: var(--o-space-4);
+  padding: var(--o-space-6) var(--o-space-7);
+  border-left: 2px solid var(--o-accent);
+  border-radius: var(--o-radius-md);
+  background: var(--o-white);
+}
+.interessado__pergunta {
+  margin: 0;
+  font-size: var(--o-texto-apoio);
+  font-weight: var(--o-weight-medium);
+  color: var(--o-text-primary);
+}
+
+/* Um aviso com os seus gestos: a nota e, logo por baixo, os botões. */
+.interessado__aviso {
+  display: flex;
+  flex-direction: column;
+  gap: var(--o-space-3);
+}
+.interessado__aviso > .nota { margin-top: 0; }
+
+/* "dado pela pessoa", ao lado do telemóvel que veio do formulário. */
+.interessado__origem { color: var(--o-text-secondary); }
+
+.interessado__etiquetas {
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--o-space-2);
+}
+
+/* O que a pessoa escreveu, com as mudanças de linha que trouxe. */
+.interessado__mensagem-dita { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* ---- Os quartos que servem: o quarto à esquerda, o preço à direita ---------- */
+.interessado__lista,
+.interessado__historico { list-style: none; }
+.interessado__quarto {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--o-space-5);
+}
+.interessado__quarto + .interessado__quarto,
+.interessado__movimento + .interessado__movimento {
+  padding-top: var(--o-space-5);
+  border-top: 1px solid var(--o-border-subtle);
+}
+.interessado__texto {
+  display: flex;
+  flex-direction: column;
+  gap: var(--o-space-1);
+  min-width: 0;
+}
+.interessado__nome {
+  font-size: var(--o-texto-apoio);
+  font-weight: var(--o-weight-medium);
+  color: var(--o-text-primary);
+}
+.interessado__detalhe {
+  font-size: var(--o-texto-apoio);
+  color: var(--o-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+.interessado__valor {
+  flex: none;
+  font-size: var(--o-texto-apoio);
+  font-weight: var(--o-weight-semibold);
+  font-variant-numeric: tabular-nums;
+  color: var(--o-text-primary);
+  white-space: nowrap;
+}
+/* "Quase servem": um subtítulo da secção, e não um título novo. */
+.interessado__subtitulo {
+  margin: 0;
+  font-size: var(--o-texto-apoio);
+  font-weight: var(--o-weight-medium);
+  color: var(--o-text-secondary);
+}
+
+/* ---- O histórico, do mais recente para trás --------------------------------- */
+.interessado__movimento {
+  display: flex;
+  flex-direction: column;
+  gap: var(--o-space-1);
+}
+.interessado__frase {
+  font-size: var(--o-texto-apoio);
+  color: var(--o-text-primary);
+}
+.interessado__nota {
+  font-size: var(--o-texto-apoio);
+  color: var(--o-text-secondary);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.interessado__quando {
+  font-size: var(--o-texto-apoio);
+  color: var(--o-text-tertiary);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- As folhas -------------------------------------------------------------- */
+
+/* "Nenhuma escolhida é qualquer uma", e "Quase servem" entre as escolhas. */
+.interessado__dica { margin: 0; }
+
+/* As caixas das casas e dos quartos, umas por baixo das outras. */
+.interessado__escolhas {
+  display: flex;
+  flex-direction: column;
+  gap: var(--o-space-4);
+}
+
+/* Os botões do email e do WhatsApp, e o que se diz quando não há por onde. */
+.interessado__enviar { gap: var(--o-space-3); }
+.interessado__enviar > .nota { margin-top: 0; }
+
+/* A mensagem que se manda lê-se como se vai ler: com as mudanças de linha. */
+.interessado__mensagem {
+  white-space: pre-wrap;
+  font-variant-numeric: tabular-nums;
+}

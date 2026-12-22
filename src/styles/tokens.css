@@ -1,0 +1,531 @@
+/* ============================================================================
+   HOOSES DESIGN SYSTEM — TOKENS
+   Linguagem visual: "Vidro & Atmosfera"
+   ----------------------------------------------------------------------------
+   A interface e uma folha de vidro fosco a flutuar sobre uma atmosfera em
+   gradiente. Superficies translucidas, aro luminoso, formas muito redondas,
+   icones de linha fina.
+
+   A COR e a da marca Hooses: rampa de indigo de matiz fixo em 246 graus,
+   neutros frios (nao ha cinzentos puros), e a madeira como unico quente —
+   no maximo um oitavo do que se ve, e nunca a fazer botoes ou fundos de
+   seccao. A luz e quente, a materia e fria, e o calor marca o foco.
+   Ver "ponte-vidro.css" no design system da Hooses: e a folha que faz esta
+   traducao e a que se leva para outros produtos.
+
+   Camada 1 · Primitivos ....... valores crus. Nunca usar direto nos componentes.
+   Camada 2 · Semanticos ....... o que os componentes consomem.
+   Camada 3 · Componente ....... definidos junto de cada componente.
+
+   Para retematizar a Hooses, altere APENAS este ficheiro.
+   ========================================================================== */
+
+/* ---------------------------------------------------------------------------
+   1. PRIMITIVOS
+   ------------------------------------------------------------------------ */
+:root {
+  /* --- Indigo · a rampa da marca Hooses. Matiz fixo em 246 graus. --------
+     Qualquer valor combina com qualquer outro sem ser preciso decidir nada.
+     Os nomes "ink" ficam por compatibilidade: a escada e a mesma, a tinta e
+     que passou a ser indigo.                                              */
+  --o-ink-950: #0e0b26;  /* noite de ecra · so no tema escuro     */
+  --o-ink-900: #131032;  /* i900 · a tinta                        */
+  --o-ink-850: #161233;  /* superficie do tema escuro             */
+  --o-ink-800: #1f194d;  /* i800                                  */
+  --o-ink-700: #2b246b;  /* i700                                  */
+  --o-ink-600: #3b3190;  /* i600                                  */
+  --o-ink-500: #444257;  /* n900 · neutro frio                    */
+  --o-ink-400: #5a5678;  /* n700                                  */
+  --o-ink-300: #838198;  /* n500                                  */
+  --o-ink-200: #aeacc3;  /* n300                                  */
+  --o-ink-150: #c5c1e6;  /* i200                                  */
+  --o-ink-100: #d9d7ea;  /* n100                                  */
+  --o-ink-050: #e0def2;  /* i100                                  */
+  --o-ink-025: #f9f9fd;  /* i50 · o branco da marca               */
+
+  /* Branco puro. Tem exatamente um lugar na lei: uma superficie levantada
+     acima da pagina tem de ser mais clara do que a pagina, e nao ha nada na
+     rampa mais claro do que o passo 50. E o vidro desta biblioteca e
+     precisamente isso. Para texto sobre cor usa-se --o-text-inverse.      */
+  --o-white: #ffffff;
+
+  /* --- Atmosfera · as tintas do fundo em gradiente -----------------------
+     Repintadas na rampa: indigo, lilas institucional e um so lavado quente.
+     O quente e a luz, nao e materia, e por isso aparece uma vez so.       */
+  --o-atm-periwinkle: #c5c1e6;  /* i200   */
+  --o-atm-haze: #e0def2;        /* i100   */
+  --o-atm-pearl: #f2f1fa;       /* surface-2 da marca */
+  --o-atm-blush: #ddd9f4;       /* lilas institucional */
+  --o-atm-sand: #efe3c8;        /* w100 · a luz quente */
+  --o-atm-mist: #d9d7ea;        /* n100   */
+
+  /* --- Marca · o indigo institucional #4C40B8 e os seus passos ----------
+     Nomes "violet" por compatibilidade com os componentes.               */
+  --o-violet-050: #f9f9fd;
+  --o-violet-100: #e0def2;
+  --o-violet-200: #c5c1e6;
+  --o-violet-300: #9e98d7;
+  --o-violet-400: #736ac8;
+  --o-violet-500: #4c40b8;  /* a marca */
+  --o-violet-600: #3b3190;
+  --o-violet-700: #2b246b;
+  --o-violet-800: #1f194d;
+
+  /* --- Aurora: os passos claros que acompanham o indigo nos gradientes -- */
+  --o-aurora-300: #c5c1e6;
+  --o-aurora-400: #9e98d7;
+  --o-aurora-500: #736ac8;
+
+  /* --- Madeira · o quente do sistema ------------------------------------
+     Nao e cor de interface: nao faz botoes, links nem fundos de seccao.
+     Serve etiquetas, filetes, numeros de destaque e pequenos sinais de
+     foco, no maximo um oitavo do que se ve. Para TEXTO quente usa-se
+     sempre o #8a5e33 (5,4:1); o #b5854f da 3,1:1 e nao passa.
+     Nomes "lime" por compatibilidade: era aqui que vivia o realce raro.   */
+  --o-lime-300: #efe3c8;  /* w100 */
+  --o-lime-400: #e0c49b;  /* w200 */
+  --o-lime-600: #b5854f;  /* w400 */
+  --o-lime-700: #8a5e33;  /* w500 · o unico que passa em texto */
+
+  /* --- Sinal · EXCLUSIVO de interface ------------------------------------
+     A ilustracao proibe verde, ambar e vermelho; a interface precisa deles.
+     A resolucao e territorial: existem em ecra, dentro de componentes de
+     estado, e em mais lado nenhum. Matizes puxados ao frio e dessaturados
+     para conviverem com o indigo.                                         */
+  --o-green-300: #5fbf95;  --o-green-500: #2f7a5e;  --o-green-700: #256349;
+  --o-amber-300: #e3ac4e;  --o-amber-500: #b07a22;  --o-amber-700: #8a5e12;
+  --o-red-300:   #f2758c;  --o-red-500:   #c2384f;  --o-red-700:   #9c2a3e;
+  --o-blue-300:  #9e98d7;  --o-blue-500:  #4c40b8;  --o-blue-700:  #3b3190;
+
+  /* --- Categorias --------------------------------------------------------
+     A rampa tem um so matiz e nao consegue carregar identidade em mais do
+     que duas series. As categorias sao por isso passos do indigo mais a
+     madeira, e distinguem-se por valor, nao por matiz: onde isso nao
+     chegar, a etiqueta leva texto, que e o que a lei manda.               */
+  --o-cat-violet: #4c40b8;
+  --o-cat-teal:   #9e98d7;
+  --o-cat-amber:  #c9a57a;
+  --o-cat-rose:   #2b246b;
+  --o-cat-blue:   #736ac8;
+  --o-cat-lime:   #8a5e33;
+
+  /* --- Tipografia -------------------------------------------------------- */
+  /* Exo em toda a interface, incluindo numeros, tempo e dados tabulares.    */
+  --o-font-sans: "Exo", "SF Pro Text", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --o-font-display: var(--o-font-sans);
+  --o-font-mono: "Exo", "SF Pro Text", "Segoe UI", system-ui, -apple-system, sans-serif;
+
+  --o-text-2xs: 0.6875rem; /* 11px · micro rotulos, atalhos  */
+  --o-text-xs:  0.75rem;   /* 12px · legendas, metadados     */
+  --o-text-sm:  0.8125rem; /* 13px · rotulos, UI densa       */
+  --o-text-md:  0.875rem;  /* 14px · corpo padrao da UI      */
+  --o-text-lg:  1rem;      /* 16px · corpo de leitura        */
+  --o-text-xl:  1.125rem;  /* 18px · titulo de card          */
+  --o-text-2xl: 1.375rem;  /* 22px · titulo de seccao        */
+  --o-text-3xl: 1.75rem;   /* 28px · titulo de pagina        */
+  --o-text-4xl: 2.25rem;   /* 36px · display                 */
+  --o-text-5xl: 3.25rem;   /* 52px · display grande          */
+
+  --o-weight-regular: 400;
+  --o-weight-medium: 500;
+  --o-weight-semibold: 600;
+  --o-weight-bold: 700;
+
+  --o-leading-tight: 1.12;
+  --o-leading-snug: 1.32;
+  --o-leading-normal: 1.5;
+  --o-leading-relaxed: 1.62;
+
+  --o-tracking-tight: -0.022em;
+  --o-tracking-snug: -0.011em;
+  --o-tracking-normal: 0;
+  --o-tracking-wide: 0.02em;
+  --o-tracking-caps: 0.09em;
+  --o-tracking-data: 0.06em;   /* numerais tecnicos, carimbos de tempo */
+
+  /* --- Espacamento · base 4px -------------------------------------------- */
+  --o-space-0: 0;
+  --o-space-1: 2px;
+  --o-space-2: 4px;
+  --o-space-3: 6px;
+  --o-space-4: 8px;
+  --o-space-5: 12px;
+  --o-space-6: 16px;
+  --o-space-7: 20px;
+  --o-space-8: 24px;
+  --o-space-9: 32px;
+  --o-space-10: 40px;
+  --o-space-11: 48px;
+  --o-space-12: 64px;
+  --o-space-13: 80px;
+  --o-space-14: 96px;
+
+  /* --- Raios · geometria contida -----------------------------------------
+     A escala foi reduzida a metade a 22 de setembro de 2026: era muito
+     redonda e o canto roubava atencao ao conteudo. A pilula fica na mesma,
+     porque o botao primario e uma pilula de tinta e isso nao muda.          */
+  --o-radius-xs: 3px;
+  --o-radius-sm: 5px;
+  --o-radius-md: 7px;
+  --o-radius-lg: 10px;
+  --o-radius-xl: 14px;
+  --o-radius-2xl: 18px;
+  --o-radius-3xl: 22px;
+  --o-radius-full: 999px;
+  /* Atalhos de forma por papel */
+  --o-shape-control: var(--o-radius-full);  /* botoes e campos de uma linha */
+  --o-shape-field: var(--o-radius-lg);      /* campos multilinha            */
+  --o-shape-card: var(--o-radius-xl);       /* cards e paineis              */
+  --o-shape-sheet: var(--o-radius-2xl);     /* modais, drawers, folhas      */
+
+  /* --- Dimensoes de controlo --------------------------------------------- */
+  --o-control-sm: 30px;
+  --o-control-md: 38px;
+  --o-control-lg: 46px;
+
+  /* --- Vidro -------------------------------------------------------------- */
+  --o-glass-blur: 20px;
+  --o-glass-blur-strong: 34px;
+  --o-glass-saturate: 165%;
+
+  /* --- Movimento ----------------------------------------------------------
+     Curvas: as nativas do CSS sao fracas demais. Estas tres cobrem tudo.
+       ease-out  → entradas e saidas (comeca depressa, responde de imediato)
+       ease-in-out → movimento de um ponto a outro no ecra
+       ease      → hover e mudancas de cor
+       linear    → movimento constante (barras, aros, marquees)
+     Nunca usar ease-in numa animacao de interface: atrasa o inicio, que e
+     exatamente o instante que o utilizador esta a observar.
+     ---------------------------------------------------------------------- */
+  --o-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --o-ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --o-ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --o-ease-spring: cubic-bezier(0.34, 1.32, 0.52, 1);
+
+  /* Duracoes por papel. Regra: interface abaixo de 300 ms. */
+  --o-dur-press: 160ms;    /* resposta ao toque num botao          */
+  --o-dur-tooltip: 140ms;  /* tooltips e popovers pequenos         */
+  --o-dur-menu: 180ms;     /* menus, selects, accordions           */
+  --o-dur-sheet: 280ms;    /* modais                               */
+  --o-dur-drawer: 420ms;   /* drawers (entrada)                    */
+  --o-dur-exit: 140ms;     /* saidas: sempre mais rapidas          */
+  --o-dur-hover: 120ms;    /* hover e cor                          */
+  --o-stagger: 45ms;       /* intervalo entre itens em cascata     */
+
+  /* Aliases historicos */
+  --o-dur-instant: 80ms;
+  --o-dur-fast: 140ms;
+  --o-dur-base: 240ms;
+  --o-dur-slow: 420ms;
+
+  /* --- Camadas ------------------------------------------------------------ */
+  --o-z-base: 0;
+  --o-z-sticky: 100;
+  --o-z-drawer: 400;
+  --o-z-dropdown: 500;
+  --o-z-modal: 600;
+  --o-z-toast: 700;
+  --o-z-tooltip: 800;
+
+  /* --- Larguras ----------------------------------------------------------- */
+  --o-measure: 68ch;
+  --o-border-width: 1px;
+}
+
+/* ---------------------------------------------------------------------------
+   2. SEMANTICOS — TEMA CLARO (padrao da Hooses)
+   ------------------------------------------------------------------------ */
+:root,
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  /* Atmosfera — pintada em body::before, fixa atras de tudo.
+     Quatro lavados frios e UM quente: a luz cai de um lado so. */
+  --o-bg-canvas: #f9f9fd;
+  --o-bg-atmosphere:
+    radial-gradient(120% 90% at 12% 0%, var(--o-atm-periwinkle) 0%, transparent 58%),
+    radial-gradient(100% 80% at 92% 8%, var(--o-atm-blush) 0%, transparent 55%),
+    radial-gradient(130% 110% at 78% 100%, var(--o-atm-sand) 0%, transparent 58%),
+    radial-gradient(90% 70% at 30% 92%, var(--o-atm-mist) 0%, transparent 62%),
+    linear-gradient(170deg, #f9f9fd 0%, #f2f1fa 48%, #eceaf6 100%);
+  --o-bg-sunken: rgba(19, 16, 50, 0.045);
+
+  /* Vidro: as superficies. O branco puro e legitimo aqui — e uma superficie
+     levantada acima da pagina, e nao ha na rampa nada mais claro. */
+  --o-glass-bg: rgba(255, 255, 255, 0.58);
+  --o-glass-bg-strong: rgba(255, 255, 255, 0.80);
+  --o-glass-bg-soft: rgba(255, 255, 255, 0.34);
+  --o-glass-border: rgba(255, 255, 255, 0.72);
+  --o-glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.92);
+  --o-glass-rim: 0 0 0 1px rgba(19, 16, 50, 0.12);
+
+  /* Superficies opacas (quando o vidro nao serve) */
+  --o-surface-1: rgba(255, 255, 255, 0.62);
+  --o-surface-2: rgba(255, 255, 255, 0.78);
+  --o-surface-3: rgba(255, 255, 255, 0.90);
+  --o-surface-inset: rgba(255, 255, 255, 0.42);
+  --o-surface-hover: rgba(255, 255, 255, 0.55);
+  --o-surface-active: rgba(19, 16, 50, 0.055);
+  --o-surface-selected: rgba(76, 64, 184, 0.12);
+
+  /* Bordas — hairlines que leem como aresta de vidro */
+  --o-border-subtle: rgba(19, 16, 50, 0.06);
+  --o-border: rgba(19, 16, 50, 0.10);
+  --o-border-strong: rgba(19, 16, 50, 0.18);
+
+  /* Texto */
+  --o-text-primary: #131032;
+  --o-text-secondary: #3d3960;
+  --o-text-tertiary: #6e6a8c;
+  --o-text-disabled: #aeacc3;
+  --o-text-inverse: #f9f9fd;   /* o branco da marca, nunca #fff */
+
+  /* Acao solida: a pilula de tinta. Indigo 900 — e o passo mais escuro da
+     rampa, e mantem a distincao entre "o gesto primario" e "o acento". */
+  --o-action: var(--o-ink-900);
+  --o-action-hover: var(--o-ink-800);
+  --o-action-active: var(--o-ink-950);
+  --o-action-text: #f9f9fd;
+
+  /* Acento: o indigo institucional #4C40B8. Selecao, foco, assistente. */
+  --o-accent: #4c40b8;
+  --o-accent-hover: #3b3190;
+  --o-accent-active: #2b246b;
+  --o-accent-soft: rgba(76, 64, 184, 0.13);
+  --o-accent-soft-hover: rgba(76, 64, 184, 0.20);
+  --o-accent-text: #3b3190;        /* 9,9:1 sobre superficie clara */
+  --o-accent-border: rgba(76, 64, 184, 0.34);
+  --o-accent-on: #f9f9fd;
+
+  /* Realce raro: madeira. Numeros de destaque e medidores, nunca fundos.
+     O texto quente usa sempre o w500, que e o unico que passa. */
+  --o-highlight: var(--o-lime-600);
+  --o-highlight-text: var(--o-lime-700);
+
+  /* Feedback */
+  --o-success: #2f7a5e;
+  --o-success-soft: rgba(47, 122, 94, 0.12);
+  --o-success-text: #256349;
+  --o-warning: #b07a22;
+  --o-warning-soft: rgba(176, 122, 34, 0.13);
+  --o-warning-text: #8a5e12;
+  --o-danger: #c2384f;
+  --o-danger-hover: #9c2a3e;
+  --o-danger-soft: rgba(194, 56, 79, 0.11);
+  --o-danger-text: #9c2a3e;
+  --o-info: #4c40b8;
+  --o-info-soft: rgba(76, 64, 184, 0.11);
+  --o-info-text: #3b3190;
+
+  /* Foco e sobreposicao */
+  --o-focus-ring: #4c40b8;
+  --o-overlay: rgba(19, 16, 50, 0.34);
+
+  /* A luz — reservada aos momentos do assistente. E a lei de cor a
+     acontecer numa superficie: uma fonte quente, unica e direcional, a cair
+     sobre materia fria. O quente entra no fim e so no fim. */
+  --o-gradient-ai: linear-gradient(118deg, #3b3190 0%, #4c40b8 46%, #e0c49b 100%);
+  --o-gradient-sheen: linear-gradient(180deg, rgba(255,255,255,0.55), rgba(255,255,255,0));
+
+  /* Sombras — largas, difusas, pouco opacas, tingidas de indigo */
+  --o-shadow-xs: 0 1px 2px rgba(19, 16, 50, 0.06);
+  --o-shadow-sm: 0 2px 8px -2px rgba(19, 16, 50, 0.10);
+  --o-shadow-md: 0 12px 28px -10px rgba(19, 16, 50, 0.18), 0 2px 6px -2px rgba(19, 16, 50, 0.06);
+  --o-shadow-lg: 0 32px 64px -20px rgba(19, 16, 50, 0.26), 0 8px 20px -10px rgba(19, 16, 50, 0.12);
+  --o-shadow-glow: 0 0 0 1px rgba(76, 64, 184, 0.28), 0 10px 32px -12px rgba(76, 64, 184, 0.42);
+}
+
+/* ---------------------------------------------------------------------------
+   2b. SEMANTICOS — TEMA ESCURO
+   O mesmo vidro, agora sobre uma atmosfera profunda.
+   ------------------------------------------------------------------------ */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --o-bg-canvas: #0e0b26;
+  --o-bg-atmosphere:
+    radial-gradient(120% 90% at 10% 0%, #1f194d 0%, transparent 58%),
+    radial-gradient(100% 80% at 94% 6%, #2b246b 0%, transparent 55%),
+    radial-gradient(130% 110% at 82% 100%, #241d52 0%, transparent 58%),
+    radial-gradient(90% 70% at 26% 94%, #2a2214 0%, transparent 62%),
+    linear-gradient(170deg, #131032 0%, #0e0b26 52%, #120e2c 100%);
+  --o-bg-sunken: rgba(0, 0, 0, 0.26);
+
+  --o-glass-bg: rgba(249, 249, 253, 0.065);
+  --o-glass-bg-strong: rgba(249, 249, 253, 0.11);
+  --o-glass-bg-soft: rgba(249, 249, 253, 0.035);
+  --o-glass-border: rgba(249, 249, 253, 0.14);
+  --o-glass-highlight: inset 0 1px 0 rgba(249, 249, 253, 0.16);
+  --o-glass-rim: 0 0 0 1px rgba(0, 0, 0, 0.30);
+
+  --o-surface-1: rgba(249, 249, 253, 0.055);
+  --o-surface-2: rgba(249, 249, 253, 0.085);
+  --o-surface-3: rgba(249, 249, 253, 0.12);
+  --o-surface-inset: rgba(0, 0, 0, 0.24);
+  --o-surface-hover: rgba(249, 249, 253, 0.08);
+  --o-surface-active: rgba(249, 249, 253, 0.14);
+  --o-surface-selected: rgba(158, 152, 215, 0.18);
+
+  --o-border-subtle: rgba(249, 249, 253, 0.07);
+  --o-border: rgba(249, 249, 253, 0.13);
+  --o-border-strong: rgba(249, 249, 253, 0.24);
+
+  --o-text-primary: #e9e7f7;
+  --o-text-secondary: #bab5dc;
+  --o-text-tertiary: #8d88b4;
+  --o-text-disabled: #5a5678;
+  --o-text-inverse: var(--o-ink-900);
+
+  /* No escuro a pilula primaria inverte: o branco da marca, tinta indigo */
+  --o-action: rgba(249, 249, 253, 0.94);
+  --o-action-hover: #f9f9fd;
+  --o-action-active: rgba(249, 249, 253, 0.82);
+  --o-action-text: var(--o-ink-900);
+
+  /* O #4C40B8 nao e legivel sobre fundo escuro, por isso o acento sobe para
+     o passo 300. A cor da marca continua a ser o 500: o que muda e o valor
+     que a interface usa para a representar. Nao sao duas marcas. */
+  --o-accent: #9e98d7;
+  --o-accent-hover: #c5c1e6;
+  --o-accent-active: #736ac8;
+  --o-accent-soft: rgba(158, 152, 215, 0.18);
+  --o-accent-soft-hover: rgba(158, 152, 215, 0.28);
+  --o-accent-text: #c5c1e6;
+  --o-accent-border: rgba(158, 152, 215, 0.42);
+  --o-accent-on: var(--o-ink-900);
+
+  /* No escuro usa-se MENOS madeira, nao mais: o fundo ja e escuro, a materia
+     deixa de precisar de se afirmar e o quente ganha forca a mais. */
+  --o-highlight: #d3a66e;
+  --o-highlight-text: #d3a66e;
+
+  --o-success: #5fbf95;
+  --o-success-soft: rgba(95, 191, 149, 0.18);
+  --o-success-text: #5fbf95;
+  --o-warning: #e3ac4e;
+  --o-warning-soft: rgba(227, 172, 78, 0.18);
+  --o-warning-text: #e3ac4e;
+  --o-danger: #f2758c;
+  --o-danger-hover: #f58ea1;
+  --o-danger-soft: rgba(242, 117, 140, 0.18);
+  --o-danger-text: #f2758c;
+  --o-info: #9e98d7;
+  --o-info-soft: rgba(158, 152, 215, 0.18);
+  --o-info-text: #9e98d7;
+
+  --o-focus-ring: #9e98d7;
+  --o-overlay: rgba(9, 6, 24, 0.62);
+
+  --o-gradient-ai: linear-gradient(118deg, #4c40b8 0%, #736ac8 46%, #c9a57a 100%);
+  --o-gradient-sheen: linear-gradient(180deg, rgba(249,249,253,0.10), rgba(249,249,253,0));
+
+  --o-shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.42);
+  --o-shadow-sm: 0 2px 10px -2px rgba(0, 0, 0, 0.50);
+  --o-shadow-md: 0 14px 34px -12px rgba(0, 0, 0, 0.66), 0 2px 8px -2px rgba(0, 0, 0, 0.40);
+  --o-shadow-lg: 0 36px 72px -22px rgba(0, 0, 0, 0.78), 0 10px 24px -12px rgba(0, 0, 0, 0.50);
+  --o-shadow-glow: 0 0 0 1px rgba(158, 152, 215, 0.40), 0 12px 38px -12px rgba(158, 152, 215, 0.55);
+
+  --o-cat-violet: #9e98d7;
+  --o-cat-teal:   #c5c1e6;
+  --o-cat-amber:  #d3a66e;
+  --o-cat-rose:   #736ac8;
+  --o-cat-blue:   #b3aee3;
+  --o-cat-lime:   #c9a57a;
+}
+
+/* Sem preferencia guardada, segue o sistema quando este pede escuro. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    color-scheme: dark;
+
+    --o-bg-canvas: #0e0b26;
+    --o-bg-atmosphere:
+      radial-gradient(120% 90% at 10% 0%, #1f194d 0%, transparent 58%),
+      radial-gradient(100% 80% at 94% 6%, #2b246b 0%, transparent 55%),
+      radial-gradient(130% 110% at 82% 100%, #241d52 0%, transparent 58%),
+      radial-gradient(90% 70% at 26% 94%, #2a2214 0%, transparent 62%),
+      linear-gradient(170deg, #131032 0%, #0e0b26 52%, #120e2c 100%);
+    --o-bg-sunken: rgba(0, 0, 0, 0.26);
+
+    --o-glass-bg: rgba(249, 249, 253, 0.065);
+    --o-glass-bg-strong: rgba(249, 249, 253, 0.11);
+    --o-glass-bg-soft: rgba(249, 249, 253, 0.035);
+    --o-glass-border: rgba(249, 249, 253, 0.14);
+    --o-glass-highlight: inset 0 1px 0 rgba(249, 249, 253, 0.16);
+    --o-glass-rim: 0 0 0 1px rgba(0, 0, 0, 0.30);
+
+    --o-surface-1: rgba(249, 249, 253, 0.055);
+    --o-surface-2: rgba(249, 249, 253, 0.085);
+    --o-surface-3: rgba(249, 249, 253, 0.12);
+    --o-surface-inset: rgba(0, 0, 0, 0.24);
+    --o-surface-hover: rgba(249, 249, 253, 0.08);
+    --o-surface-active: rgba(249, 249, 253, 0.14);
+    --o-surface-selected: rgba(158, 152, 215, 0.18);
+
+    --o-border-subtle: rgba(249, 249, 253, 0.07);
+    --o-border: rgba(249, 249, 253, 0.13);
+    --o-border-strong: rgba(249, 249, 253, 0.24);
+
+    --o-text-primary: #e9e7f7;
+    --o-text-secondary: #bab5dc;
+    --o-text-tertiary: #8d88b4;
+    --o-text-disabled: #5a5678;
+    --o-text-inverse: var(--o-ink-900);
+
+    /* No escuro a pilula primaria inverte: o branco da marca, tinta indigo */
+    --o-action: rgba(249, 249, 253, 0.94);
+    --o-action-hover: #f9f9fd;
+    --o-action-active: rgba(249, 249, 253, 0.82);
+    --o-action-text: var(--o-ink-900);
+
+    /* O #4C40B8 nao e legivel sobre fundo escuro, por isso o acento sobe para
+       o passo 300. A cor da marca continua a ser o 500: o que muda e o valor
+       que a interface usa para a representar. Nao sao duas marcas. */
+    --o-accent: #9e98d7;
+    --o-accent-hover: #c5c1e6;
+    --o-accent-active: #736ac8;
+    --o-accent-soft: rgba(158, 152, 215, 0.18);
+    --o-accent-soft-hover: rgba(158, 152, 215, 0.28);
+    --o-accent-text: #c5c1e6;
+    --o-accent-border: rgba(158, 152, 215, 0.42);
+    --o-accent-on: var(--o-ink-900);
+
+    /* No escuro usa-se MENOS madeira, nao mais: o fundo ja e escuro, a materia
+       deixa de precisar de se afirmar e o quente ganha forca a mais. */
+    --o-highlight: #d3a66e;
+    --o-highlight-text: #d3a66e;
+
+    --o-success: #5fbf95;
+    --o-success-soft: rgba(95, 191, 149, 0.18);
+    --o-success-text: #5fbf95;
+    --o-warning: #e3ac4e;
+    --o-warning-soft: rgba(227, 172, 78, 0.18);
+    --o-warning-text: #e3ac4e;
+    --o-danger: #f2758c;
+    --o-danger-hover: #f58ea1;
+    --o-danger-soft: rgba(242, 117, 140, 0.18);
+    --o-danger-text: #f2758c;
+    --o-info: #9e98d7;
+    --o-info-soft: rgba(158, 152, 215, 0.18);
+    --o-info-text: #9e98d7;
+
+    --o-focus-ring: #9e98d7;
+    --o-overlay: rgba(9, 6, 24, 0.62);
+
+    --o-gradient-ai: linear-gradient(118deg, #4c40b8 0%, #736ac8 46%, #c9a57a 100%);
+    --o-gradient-sheen: linear-gradient(180deg, rgba(249,249,253,0.10), rgba(249,249,253,0));
+
+    --o-shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.42);
+    --o-shadow-sm: 0 2px 10px -2px rgba(0, 0, 0, 0.50);
+    --o-shadow-md: 0 14px 34px -12px rgba(0, 0, 0, 0.66), 0 2px 8px -2px rgba(0, 0, 0, 0.40);
+    --o-shadow-lg: 0 36px 72px -22px rgba(0, 0, 0, 0.78), 0 10px 24px -12px rgba(0, 0, 0, 0.50);
+    --o-shadow-glow: 0 0 0 1px rgba(158, 152, 215, 0.40), 0 12px 38px -12px rgba(158, 152, 215, 0.55);
+
+    --o-cat-violet: #9e98d7;
+    --o-cat-teal:   #c5c1e6;
+    --o-cat-amber:  #d3a66e;
+    --o-cat-rose:   #736ac8;
+    --o-cat-blue:   #b3aee3;
+    --o-cat-lime:   #c9a57a;
+  }
+}

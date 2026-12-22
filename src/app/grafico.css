@@ -1,0 +1,525 @@
+/* ============================================================================
+   HOOSES · SISTEMA DE GRÁFICOS
+   ----------------------------------------------------------------------------
+   Os primeiros gráficos da app. A biblioteca não tem nada disto — procurei
+   `repeating-linear-gradient`, barras e pistas nos 94 KB de components.css e
+   não há —, por isso nasce aqui. O sítio próprio destes componentes é a
+   biblioteca, e vão para lá quando se provarem, com o token da hachura atrás
+   deles.
+
+   O que se reaproveita é o que existe: .o-card, .o-card--interactive,
+   .o-segment, .o-overline, .o-caption, .o-stack, .o-stagger. O que NÃO se
+   reaproveita é a .o-progress: é uma barra de fundo chapado, e uma barra de
+   gráfico tem hachura, aro e escala. Mesma silhueta, outra coisa.
+   ========================================================================= */
+
+:root {
+  /* A hachura significa sempre a mesma coisa em toda a app: o previsto, a
+     capacidade, o que falta. Vive aqui, num token só, para que daqui a três
+     páginas não existam três hachuras — a 27,5, a 30 e a 45 graus — todas a
+     dizer "capacidade". Construída por color-mix a partir dos tokens, para
+     seguir o tema escuro sem uma segunda definição.
+
+     Período de 6 px e risco de 1,5: a coluna mais estreita desta app tem 26 px
+     de hachura, e a 27,5 graus cabem lá seis riscos. Mais fino desaparece, mais
+     grosso passa a listas. */
+  --o-hachura-risco: color-mix(in srgb, var(--o-cat-rose) 26%, transparent);
+  --o-hachura-fundo: color-mix(in srgb, var(--o-cat-rose) 7%, transparent);
+  --o-hachura: repeating-linear-gradient(
+    27.5deg,
+    var(--o-hachura-risco) 0 1.5px,
+    var(--o-hachura-fundo) 1.5px 6px
+  );
+}
+
+/* --- A moldura ----------------------------------------------------------- */
+
+.grafico {
+  /* As medidas vivem na moldura e não nas barras, porque a grelha é IRMÃ das
+     barras e não filha: uma variável de CSS desce mas não atravessa. Postas
+     lá em baixo, a grelha lia-as como inválidas e estendia-se por cima da
+     faixa dos rótulos. */
+  /* A faixa dos rótulos do eixo, medida e não adivinhada. Era um 20px escrito à
+     mão e a faixa media 17 — 6 de vão mais 11 de texto —, e como a grelha se
+     apóia nesta variável para saber onde parar, a linha de base ficava três
+     píxeis acima do sítio onde as barras acabam. Três píxeis num gráfico é o
+     suficiente para as barras parecerem a flutuar.
+     Agora a altura do texto é declarada e a da faixa sai dela: as duas não podem
+     voltar a discordar. */
+  --o-eixo-texto: 14px;
+  --o-eixo-altura: calc(var(--o-eixo-texto) + var(--o-space-3));
+  --o-coluna-altura: 180px;
+  /* A geometria das pistas vive toda aqui, na moldura, e não nas pistas. A
+     grelha é IRMÃ das pistas e não filha, e uma variável de CSS desce mas não
+     atravessa: posta lá em baixo, a grelha lia outro valor e desenhava a linha
+     de base noutro sítio. Aconteceu duas vezes, com o vão e com a coluna do
+     nome — no telemóvel, o ranking ficou com as barras 14 px à direita da linha
+     e as horas 4 px à esquerda. Um número, um sítio. */
+  --o-pista-nome: 168px;
+  --o-pista-leitura: 52px;
+  --o-pista-vao: var(--o-space-5);
+  /* O respiro por dentro da linha, entre o realce e o que ele envolve. Entra
+     também na conta da grelha, lá mais abaixo: é `padding` e o `padding` empurra
+     as colunas da linha para dentro, por isso a linha de base tem de o saber.
+     Ficar de fora é exactamente como a grelha se desalinhou das barras as
+     outras duas vezes. */
+  --o-pista-recuo: var(--o-space-4);
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--o-space-6);
+}
+
+.grafico__cabeca {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--o-space-5);
+  flex-wrap: wrap;
+}
+.grafico__titulos { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.grafico__titulo {
+  display: flex;
+  align-items: center;
+  gap: var(--o-space-4);
+  flex-wrap: wrap;
+  font-size: var(--o-text-md);
+  font-weight: var(--o-weight-semibold);
+  margin: 0;
+}
+/* A etiqueta do que este gráfico está a mostrar. Leva o mesmo ícone e o mesmo
+   fundo de acento da linha escolhida no gráfico de cima: é a mesma coisa vista
+   duas vezes, e é isso que faz a ligação entre os dois sem ter de a explicar. */
+.grafico__etiqueta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--o-space-3);
+  padding: 2px var(--o-space-4) 2px var(--o-space-3);
+  border-radius: var(--o-shape-control);
+  background: var(--o-accent-soft);
+  color: var(--o-accent);
+  font-weight: var(--o-weight-medium);
+}
+.grafico__etiqueta .o-icon { flex: none; }
+.grafico__subtitulo { color: var(--o-text-secondary); }
+
+.grafico__legenda {
+  display: flex;
+  align-items: center;
+  gap: var(--o-space-5);
+  flex-wrap: wrap;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.grafico__legenda-item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--o-space-3);
+  font-size: var(--o-text-2xs);
+  color: var(--o-text-secondary);
+}
+/* O quadrado da legenda leva o raio de tile, que é o raio das coisas pequenas
+   nesta casa — e escreve-o por `--o-radius-md`, porque o token que aqui estava,
+   de nome `shape-tile`, **nunca existiu em sítio nenhum**. Uma variável sem valor
+   não é ignorada: torna a declaração inválida e o raio cai a zero, e a marca
+   ficava de canto vivo sem se perceber porquê. */
+.grafico__marca {
+  width: 10px; height: 10px;
+  border-radius: var(--o-radius-md);
+  flex: none;
+}
+.grafico__marca[data-marca="hachura"] {
+  background-image: var(--o-hachura);
+  background-color: transparent;
+  box-shadow: inset 0 0 0 1px var(--o-hachura-risco);
+}
+.grafico__marca[data-marca="solido"] { background: var(--o-cat-rose); }
+.grafico__marca[data-marca="solido-madeira"] { background: var(--o-cat-amber); }
+
+.grafico__area { position: relative; }
+/* Respiro por baixo do ranking. Um gráfico de colunas tem a faixa dos rótulos
+   do eixo a servir de almofada; um de pistas não tem nada, e a última barra
+   encostava ao padding do cartão — lia-se como corte e não como fim. É margem e
+   não padding de propósito: a grelha está em absoluto sobre a área, e com padding
+   as linhas verticais esticavam-se por baixo da última barra a apontar para
+   nada. */
+.grafico[data-eixo="pistas"] .grafico__area { margin-bottom: var(--o-space-5); }
+/* Com nota por baixo, esse respiro sai: a nota já faz o trabalho de não deixar
+   a última barra encostar ao bordo, e somados davam ao ranking mais 12 px de ar
+   do que ao gráfico de colunas — duas notas, dois afastamentos, no mesmo ecrã. */
+.grafico[data-eixo="pistas"] .grafico__area:has(+ .grafico__rodape) { margin-bottom: 0; }
+/* E o afastamento entre o gráfico e a nota é mais curto do que o vão geral da
+   moldura: a nota comenta o que está mesmo por cima dela, e tem de se ler
+   agarrada a ele. */
+.grafico__rodape { margin-top: calc(var(--o-space-5) - var(--o-space-6)); }
+/* O rodapé é só o lugar: o que lá vai é uma `<Nota>`, e é ela que traz o
+   tamanho, o ícone e a cor. Este bloco chegou a ter os três escritos à mão, que
+   é como se tem quatro notas diferentes numa app. */
+.grafico__rodape { margin: 0; }
+
+/* --- A grelha, e a transposição ------------------------------------------
+   Perpendicular às barras, quatro divisões, e a linha de base mais firme do
+   que as outras quatro. Em colunas a base fica em baixo; em pistas fica à
+   esquerda. É a mesma regra vista de lado. */
+
+.grafico__grelha { position: absolute; inset: 0; pointer-events: none; }
+.grafico__grelha span { position: absolute; background: var(--o-border-subtle); }
+
+/* Colunas: grelha horizontal, base em baixo. A área reserva em baixo a faixa
+   dos rótulos do eixo, e a grelha não entra lá. */
+.grafico[data-eixo="colunas"] .grafico__grelha { bottom: var(--o-eixo-altura); }
+.grafico[data-eixo="colunas"] .grafico__grelha span { left: 0; right: 0; height: 1px; }
+.grafico[data-eixo="colunas"] .grafico__grelha span:nth-child(1) { top: 0; }
+.grafico[data-eixo="colunas"] .grafico__grelha span:nth-child(2) { top: 25%; }
+.grafico[data-eixo="colunas"] .grafico__grelha span:nth-child(3) { top: 50%; }
+.grafico[data-eixo="colunas"] .grafico__grelha span:nth-child(4) { top: 75%; }
+/* A linha de base é uma só e é inteira: desenhada em cada coluna, partia-se nos
+   vãos entre elas e lia-se como um tracejado. É a mais firme das cinco, que é o
+   que a distingue da grelha. */
+.grafico[data-eixo="colunas"] .grafico__grelha::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: 1.5px;
+  background: var(--o-border-strong);
+}
+
+/* Pistas: grelha vertical, base à esquerda, a começar onde a calha começa. */
+/* A grelha das pistas tem de começar e acabar onde a calha começa e acaba, e
+   não onde a área começa: entre a coluna do nome e a calha há um vão, e entre
+   a calha e a leitura há outro. Sem os contar, a divisão dos 100 % caía 64 px
+   à direita do fim das barras — a grelha dizia uma escala e as barras mediam
+   outra. */
+.grafico[data-eixo="pistas"] .grafico__grelha {
+  left: calc(var(--o-pista-recuo) + var(--o-pista-nome) + var(--o-pista-vao));
+  right: calc(var(--o-pista-recuo) + var(--o-pista-leitura) + var(--o-pista-vao));
+}
+.grafico[data-eixo="pistas"] .grafico__grelha span { top: 0; bottom: 0; width: 1px; }
+.grafico[data-eixo="pistas"] .grafico__grelha span:nth-child(1) { left: 25%; }
+.grafico[data-eixo="pistas"] .grafico__grelha span:nth-child(2) { left: 50%; }
+.grafico[data-eixo="pistas"] .grafico__grelha span:nth-child(3) { left: 75%; }
+.grafico[data-eixo="pistas"] .grafico__grelha span:nth-child(4) { left: 100%; }
+/* Em pistas a base é a da esquerda, pela mesma razão e com a mesma firmeza. */
+.grafico[data-eixo="pistas"] .grafico__grelha::before {
+  content: "";
+  position: absolute;
+  top: 0; bottom: 0; left: 0;
+  width: 1.5px;
+  background: var(--o-border-strong);
+}
+
+/* --- Colunas -------------------------------------------------------------- */
+
+.grafico__colunas {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  gap: var(--o-space-3);
+}
+.coluna { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: var(--o-space-3); }
+.coluna__pilha {
+  position: relative;
+  height: var(--o-coluna-altura);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+.coluna__aura,
+.coluna__valor {
+  position: absolute;
+  bottom: 0;
+  /* A fração vem do componente. A altura é uma percentagem da pilha, para a
+     transição de entrada poder partir de zero sem keyframes. */
+  height: calc(var(--f) * 100%);
+  border-radius: 4px 4px 0 0;
+}
+/* 44 % da coluna quando é uma série, como a lei diz, e nunca abaixo de 14 px:
+   doze meses de rendas num telemóvel dão colunas de 20 px, e a 44 % a hachura
+   tinha 9 e o sólido, oito píxeis mais estreito, ficava com 2 — um risco, e não
+   uma barra. A 14 o sólido fica com 6, e ainda se lê como quantidade. Nos
+   gráficos que já cabiam nada muda: a 31 px de coluna, 44 % já são 14. */
+.coluna {
+  --largura-da-aura: max(44%, 14px);
+}
+.coluna__aura {
+  width: var(--largura-da-aura);
+  background-image: var(--o-hachura);
+  box-shadow: inset 0 0 0 1px var(--o-hachura-risco);
+}
+/* O sólido é mais estreito do que a hachura e leva aro, de modo que a aura
+   espreita por cima e dos dois lados. É o que faz a leitura: vê-se o que
+   falta sem ter de a medir. */
+.coluna__valor {
+  width: calc(var(--largura-da-aura) - 8px);
+  background: var(--o-cat-rose);
+  box-shadow: 0 0 0 2px var(--o-surface-1);
+  /* O aro é uma sombra de 2 px em toda a volta, e por baixo não serve para nada:
+     ali a barra encosta à linha de base, e o que o aro fazia era pintar por cima
+     dela. Corta-se só esse lado — em cima e nos lados o aro fica, que é o que
+     deixa a hachura espreitar. */
+  clip-path: inset(-4px -4px 0 -4px);
+  /* Um valor pequeno mas diferente de zero tem de deixar tinta: sem isto, 2 %
+     desenha meio píxel e lê-se como zero. */
+  min-height: 2px;
+}
+.coluna[data-destaque] .coluna__valor { background: var(--o-accent); }
+/* A coluna apontada com o rato, ou carregada, diz o montante (`Colunas`): o
+   cursor diz que se pode carregar, e a barra acende como a do destaque. */
+.coluna { cursor: pointer; }
+.coluna[data-apontada] .coluna__valor { background: var(--o-accent); }
+.coluna[data-apontada] .coluna__valor--b { background: var(--o-cat-amber); }
+
+/* Duas séries: 28 % cada, com 2 px de vão. Índigo e madeira, sem excepção. No
+   destaque acende só a primeira série; a madeira fica madeira. */
+.coluna[data-destaque] .coluna__valor--b { background: var(--o-cat-amber); }
+/* Cada barra com a sua aura, 4 px mais alta e mais larga para fora, 2 px para
+   dentro, onde fica por baixo do aro da vizinha. Anda com a barra: a
+   percentagem do `translate` é a da própria aura (28 % + 6 px). */
+.grafico__colunas[data-idioma="lado-a-lado"] .coluna__aura {
+  width: calc(28% + 6px);
+  height: calc(var(--f) * 100% + 4px);
+}
+.coluna__aura--a { transform: translateX(calc(-50% + 1px)); }
+.coluna__aura--b { transform: translateX(calc(50% - 1px)); }
+/* As duas nascem centradas na coluna, e cada uma anda metade da sua largura e
+   mais 1 px para o seu lado: a percentagem de um `translate` é a da própria
+   barra, e não a da coluna. */
+.coluna__valor--a { width: 28%; transform: translateX(calc(-50% - 1px)); background: var(--o-cat-rose); }
+.coluna__valor--b { width: 28%; transform: translateX(calc(50% + 1px)); background: var(--o-cat-amber); }
+
+.coluna__rotulo-directo {
+  position: absolute;
+  bottom: calc(var(--fv, 0) * 100%);
+  left: 50%;
+  transform: translate(-50%, -4px);
+  font-size: var(--o-text-2xs);
+  font-weight: var(--o-weight-semibold);
+  color: var(--o-accent);
+  white-space: nowrap;
+}
+/* No telemóvel, nas pontas, o rótulo encosta-se à margem do gráfico em vez de
+   se centrar na coluna: centrado sobre a última coluna de doze, "4 610,00 €"
+   saía do cartão. É quase sempre a última, porque o destaque é o mês corrente.
+   No computador as colunas são largas e o rótulo cabe centrado, por cima da
+   barra, que é onde se lê melhor. */
+@media (max-width: 640px) {
+  .coluna:last-child .coluna__rotulo-directo { left: auto; right: 0; transform: translateY(-4px); }
+  .coluna:first-child .coluna__rotulo-directo { left: 0; transform: translateY(-4px); }
+}
+.coluna__eixo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--o-eixo-texto);
+  font-size: var(--o-text-2xs);
+  color: var(--o-text-tertiary);
+}
+
+/* --- Pistas --------------------------------------------------------------- */
+
+.grafico__pistas {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  /* Menos vão do que antes porque cada linha ganhou respiro próprio por dentro:
+     somando os dois, a lista ficava com o dobro do ar e perdia-se a leitura de
+     conjunto, que é o que um ranking é. */
+  gap: var(--o-space-2);
+}
+.pista {
+  border-radius: var(--o-radius-md);
+  display: grid;
+  grid-template-columns: var(--o-pista-nome) 1fr var(--o-pista-leitura);
+  align-items: center;
+  gap: var(--o-pista-vao);
+  border: 0;
+  background: none;
+  padding: var(--o-space-3) var(--o-pista-recuo);
+  text-align: left;
+  color: inherit;
+  font: inherit;
+  min-width: 0;
+}
+/* Uma linha que se carrega tem de o parecer antes de se carregar, e depois tem
+   de se ver qual ficou escolhida. Nenhuma das duas coisas se via: a única marca
+   era a barra e o nome mudarem de cor, e isso confunde-se com "esta é a maior".
+
+   O fundo e o aro fazem-se com `background-color` e `box-shadow`, que não tocam
+   na caixa: um `padding` ou um `border` aqui mexia na grelha das colunas, que se
+   apóia na largura desta linha, e a linha de base saía do sítio — já aconteceu
+   duas vezes neste ficheiro. O aro é sombra com espalhamento, que dá o respiro
+   sem ocupar espaço. */
+.pista--alvo {
+  cursor: pointer;
+  transition: background-color var(--o-dur-hover) ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .pista--alvo:hover:not([data-escolhida]) { background: var(--o-surface-2); }
+}
+/* Fundo e mais nada, que é como esta casa marca uma linha escolhida — ver a
+   `.o-table tr.is-selected` da biblioteca, e o token é o mesmo. Houve aqui um
+   filete de acento à esquerda e saiu: a primeira coluna da pista começa no bordo
+   e o ícone da zona começa com ela, por isso o filete não ficava ao lado do
+   símbolo, ficava por cima dele. Dar-lhe uma goteira própria queria dizer
+   `padding`, e `padding` nesta linha desalinha a grelha. */
+.pista--alvo[data-escolhida] { background: var(--o-surface-selected); }
+/* O mesmo token inexistente punha o aro de foco a zero à volta de uma pista
+   arredondada a 7: o aro cortava o canto que devia envolver. */
+.pista--alvo:focus-visible { outline: 2px solid var(--o-focus-ring); outline-offset: 3px; border-radius: var(--o-radius-md); }
+
+/* Ícone alinhado pela primeira linha e não pelo meio do bloco: num ecrã
+   estreito "Chuveiro · WC grande" parte em duas e o símbolo ficava a flutuar
+   entre elas. Os 2 px centram-no na altura de linha, para o caso de uma linha
+   só continuar a parecer centrado. */
+.pista__nome { display: flex; align-items: flex-start; gap: var(--o-space-4); min-width: 0; }
+.pista__nome .o-icon { color: var(--o-text-tertiary); flex: none; margin-top: 2px; }
+.pista[data-escolhida] .pista__nome .o-icon { color: var(--o-accent); }
+.pista__texto { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.pista__rotulo {
+  font-weight: var(--o-weight-medium);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pista[data-escolhida] .pista__rotulo { font-weight: var(--o-weight-semibold); color: var(--o-accent); }
+.pista__nota { color: var(--o-text-tertiary); }
+
+.pista__calha {
+  position: relative;
+  height: 22px;
+  display: flex;
+  align-items: center;
+}
+.pista__aura,
+.pista__valor {
+  position: absolute;
+  left: 0;
+  width: calc(var(--f) * 100%);
+  border-radius: 0 4px 4px 0;
+}
+.pista__aura {
+  top: 0; bottom: 0;
+  background-image: var(--o-hachura);
+  box-shadow: inset 0 0 0 1px var(--o-hachura-risco);
+}
+.pista__valor {
+  height: 14px;
+  background: var(--o-cat-rose);
+  box-shadow: 0 0 0 2px var(--o-surface-1);
+  /* O mesmo, virado de lado: a linha de base das pistas é a da esquerda. */
+  clip-path: inset(-4px -4px -4px 0);
+  min-width: 2px;
+}
+.pista[data-escolhida] .pista__valor { background: var(--o-accent); }
+
+.pista__leitura {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  color: var(--o-text-secondary);
+}
+.pista[data-escolhida] .pista__leitura { color: var(--o-accent); font-weight: var(--o-weight-semibold); }
+
+/* --- Movimento -----------------------------------------------------------
+   Transições com @starting-style, nunca keyframes, e nunca a partir de
+   scale(0). A barra cresce da base, que é de onde ela nasce, e a cascata é de
+   45 ms, como em toda a app.
+
+   Não se usa a `.o-stagger` no contentor, e é uma escolha e não um esquecimento:
+   ela faz entrar com fade e subida, e somada ao crescimento da barra davam dois
+   movimentos no mesmo elemento ao mesmo tempo. Um por elemento, e aqui o que
+   diz alguma coisa é o crescimento — uma barra que sobe da linha de base lê-se
+   como uma quantidade a ser medida, uma que aparece em fade é só mais uma coisa
+   a aparecer. O índice vem escrito em cada barra e só atrasa a partida. */
+
+/* Duas situações, duas curvas, e a diferença não é de gosto.
+   Na **entrada** a barra vem do nada e aparece: é uma entrada, leva a curva de
+   saída, que parte depressa e assenta devagar — é a que faz uma coisa parecer
+   rápida.
+   Na **actualização** a barra não aparece nem desaparece: vai de um valor para
+   outro. É movimento no ecrã, e aí manda a curva de dentro e fora, que arranca
+   devagar, ganha velocidade a meio e trava no fim. É o que faz o comprimento
+   parecer uma coisa a ser medida em vez de um salto — e é o que se pediu:
+   fluído entre um valor e o outro, como uma barra a encher.
+   240 ms e não os 180 da entrada: a olhar para um valor a mudar, o olho quer
+   tempo para ver o percurso. Abaixo dos 300, que é onde a interface ainda é
+   interface. */
+.coluna__aura, .coluna__valor {
+  transition: height var(--o-dur-base) var(--o-ease-in-out);
+}
+.pista__aura, .pista__valor {
+  transition: width var(--o-dur-base) var(--o-ease-in-out);
+}
+.grafico__colunas:not([data-entrou]) .coluna__aura,
+.grafico__colunas:not([data-entrou]) .coluna__valor {
+  transition: height var(--o-dur-menu) var(--o-ease-out);
+}
+.grafico__pistas:not([data-entrou]) .pista__aura,
+.grafico__pistas:not([data-entrou]) .pista__valor {
+  transition: width var(--o-dur-menu) var(--o-ease-out);
+}
+/* O atraso da cascata só vale na entrada, e sai assim que ela acaba — quem o
+   tira é o `data-entrou`, posto pelo `useEntrada`. Deixado a valer sempre,
+   aplicava-se também à troca do filtro dos dias: a décima oitava coluna
+   esperava 765 ms antes de começar a mexer-se. Numa entrada a cascata é ritmo;
+   numa actualização é lentidão, porque o que se quer é ver o conjunto mudar de
+   uma vez para o poder comparar. */
+.grafico__colunas:not([data-entrou]) .coluna__aura,
+.grafico__colunas:not([data-entrou]) .coluna__valor,
+.grafico__pistas:not([data-entrou]) .pista__aura,
+.grafico__pistas:not([data-entrou]) .pista__valor {
+  transition-delay: calc(var(--i, 0) * var(--o-stagger));
+}
+@starting-style {
+  .coluna__aura, .coluna__valor { height: 0; }
+  .pista__aura, .pista__valor { width: 0; }
+}
+
+/* O `motion.css` da casa já trava tudo o que não seja opacidade e cor quando se
+   pede menos movimento — a altura e a largura das barras ficam de fora da lista
+   permitida e param sozinhas. Fica aqui na mesma o atraso, que a regra global
+   não apanha: sem isto, as barras apareciam de uma vez mas em cascata, o que é
+   o pior dos dois mundos. O reordenar do ranking trava-se no componente, porque
+   a Web Animations API também não é alcançada por aquela regra. */
+@media (prefers-reduced-motion: reduce) {
+  .grafico__colunas .coluna__aura,
+  .grafico__colunas .coluna__valor,
+  .grafico__pistas .pista__aura,
+  .grafico__pistas .pista__valor {
+    transition-delay: 0s;
+  }
+}
+
+/* --- Telemóvel -----------------------------------------------------------
+   O pior caso são as dez colunas do chuveiro. A 375 px, com as goteiras e o
+   eixo, sobram uns 315: 31,5 px por coluna, hachura a 44 % dá 13,9 e o sólido
+   11,9 com aro. A 27,5 graus com período de 6 px vêem-se duas riscas inteiras,
+   e lê-se. Sem scroll horizontal em sítio nenhum. */
+@media (max-width: 640px) {
+  .grafico__cabeca { flex-direction: column; align-items: flex-start; gap: var(--o-space-4); }
+  .grafico {
+    --o-coluna-altura: 148px;
+    --o-pista-leitura: 44px;
+    --o-pista-vao: var(--o-space-4);
+    /* As pistas das horas não têm ícone nem segunda linha — só "19:00 – 20:00"
+       —, e por isso a coluna do nome pode ser mais estreita. Cada píxel que sai
+       dali entra na barra, que é o que se está a tentar ler. */
+    --o-pista-nome: 98px;
+  }
+  /* O ranking leva ícone e duas linhas, e precisa de mais. O `:has` fica na
+     moldura e não nas pistas, pela razão escrita lá em cima. */
+  .grafico:has(.pista__nota) { --o-pista-nome: 116px; }
+  .grafico__colunas { gap: 2px; }
+  .grafico__pistas { gap: var(--o-space-3); }
+  /* Num ecrã estreito o nome parte em vez de ser cortado. "Chuveiro · WC
+     grande" a 116 px ficava "Chuveiro · W…", e o que se perdia era
+     precisamente a parte que distingue este chuveiro do outro. A linha
+     cresce, que é barato — são cinco —, e a barra não perde largura
+     nenhuma. */
+  .pista__rotulo { white-space: normal; overflow: visible; }
+}
+
+/* O controlo entre o cabeçalho e a grelha (`Grafico`, `controlo`): o período
+   das rendas no Painel. Encostado à esquerda e do tamanho do que leva, como o
+   selector em toda a app. */
+.grafico__controlo { display: flex; min-width: 0; }

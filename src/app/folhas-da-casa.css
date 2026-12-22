@@ -1,0 +1,141 @@
+/* ---------------------------------------------------------------------------
+   FOLHAS DA CASA  ·  a edição da ficha da casa, secção a secção
+   ----------------------------------------------------------------------------
+   Ver docs/cadernos/2026-10-07-casa-configuravel.md, secção 3. As folhas de
+   `componentes/FolhasDaCasa.tsx` — a casa, um quarto, os proprietários, a
+   conta da renda e os dados legais — e os grupos de campos de
+   `componentes/CamposDaCasa.tsx`, que servem também o "Nova casa".
+
+   Quase tudo é de outros sítios, e de propósito: a folha é a `Folha`, os
+   campos e as caixas de escolha são os da biblioteca com as regras do
+   `casca.css` (16 no telemóvel), o grupo do preço é o da mensalidade das
+   condições do contrato (`.condicoes__grupo`, `__rubricas`, `__total`,
+   `__sufixo` e `__par`, em `contratacao.css`) — o preço pedido aqui é o que o
+   "Novo contrato" propõe, e as duas coisas têm de se ler iguais —, a lista
+   dos proprietários é o painel branco das fichas com as linhas da ficha da
+   casa (`.consumos__conta`, `.ficha-da-casa__lista`), e a frase do que se fez
+   é a do percurso do rascunho (`.percurso__feito`, `.percurso__frase`). Aqui
+   fica só a disposição do que é novo.
+
+   Só tokens. O texto de apoio vai pelo `--o-texto-apoio` das regras que já o
+   dão; nada aqui escreve um tamanho de letra.
+   ------------------------------------------------------------------------ */
+
+/* Cada folha é uma pilha, com o vão das condições do contrato: são campos de
+   formulário, e precisam de mais ar do que as linhas de uma ficha. As notas
+   descontam o vão (`.nota`, no casca.css), para ficarem ao mesmo afastamento
+   do que explicam em toda a app. */
+.folha-da-casa {
+  display: flex;
+  flex-direction: column;
+  gap: var(--o-space-7);
+  --o-vao-do-pai: var(--o-space-7);
+}
+/* Uma nota sozinha à cabeça — a razão por que um quarto não se retira — não
+   tem nada por cima de que se afastar. */
+.folha-da-casa > .nota:first-child { margin-top: 0; }
+
+/* Um bloco de campos com a sua etiqueta em caixa alta — os contactos, a
+   identificação, o documento, o certificado. O `fieldset` perde a moldura do
+   navegador; o que agrupa é a etiqueta e o vão, mais apertado do que o da
+   folha, para os campos de um bloco se lerem juntos. */
+.folha-da-casa__grupo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--o-space-6);
+  --o-vao-do-pai: var(--o-space-6);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.folha-da-casa__grupo > legend {
+  margin-bottom: var(--o-space-4);
+  padding: 0;
+}
+
+/* As opções à vista — o regime, a situação da licença —, uma por linha, cada
+   uma com a linha inteira por alvo. A caixa redonda fica na primeira linha do
+   texto (regra 5): o `.o-choice` alinha pelo topo, e o recuo de cima e de
+   baixo dá a altura de um dedo sem a centrar. É o desenho do tipo de
+   documento no formulário do convite. */
+.folha-da-casa__opcoes {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.folha-da-casa__opcoes > legend {
+  margin-bottom: var(--o-space-2);
+  padding: 0;
+}
+.folha-da-casa__opcao {
+  display: flex;
+  width: 100%;
+  min-height: 44px;
+  padding-block: var(--o-space-4);
+}
+
+/* Os botões que vivem soltos no fim de um bloco — "Retirar quarto",
+   "Acrescentar um novo" — ficam do tamanho do rótulo, à esquerda, como o
+   "Copiar IBAN" da ficha. */
+.folha-da-casa__fim { align-self: flex-start; }
+
+/* Os blocos da folha dos proprietários: a etiqueta, a lista ou os campos, e as
+   notas, com o vão de uma pilha. */
+.folha-da-casa__seccao {
+  display: flex;
+  flex-direction: column;
+  gap: var(--o-space-5);
+  --o-vao-do-pai: var(--o-space-5);
+}
+.folha-da-casa__seccao > .o-overline { margin: 0; }
+
+/* A lista dos proprietários, no painel branco: cada linha com a cara, o nome e
+   o que falta, e os botões à direita. São linhas de um painel e não cartões —
+   o alvo não é a linha, são os botões dela —, e por isso não se elevam. */
+.folha-da-casa__donos { list-style: none; }
+.folha-da-casa__accoes {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--o-space-1);
+  margin-left: auto;
+}
+
+/* Escolher um proprietário que já existe: a lista e o botão na mesma linha,
+   o botão encostado ao fundo do campo e não à etiqueta. No telemóvel, onde não
+   cabem lado a lado, o botão desce. */
+.folha-da-casa__juntar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--o-space-4);
+}
+.folha-da-casa__juntar > .o-field { flex: 1 1 220px; }
+
+/* Um ecrã da folha entra deslizando do lado de onde vem — a lista dos
+   proprietários e os campos de um deles, a edição do quarto e a pergunta de o
+   retirar —, como os passos do "Novo contrato" (`.marcar__ecra`, no
+   casca.css): da direita quando se avança, da esquerda quando se volta. Por
+   `@starting-style` e transição, e não por keyframes: o ecrã é remontado a
+   cada troca, por isso o estado inicial aplica-se na inserção. */
+.folha-da-casa__ecra {
+  opacity: 1;
+  transform: none;
+  transition: opacity var(--o-dur-menu) var(--o-ease-out),
+              transform var(--o-dur-menu) var(--o-ease-out);
+}
+@starting-style {
+  .folha-da-casa__ecra { opacity: 0; transform: translateX(12px); }
+  .folha-da-casa__ecra[data-sentido="tras"] { transform: translateX(-12px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .folha-da-casa__ecra { transition: opacity var(--o-dur-menu) var(--o-ease-out); }
+  @starting-style {
+    .folha-da-casa__ecra,
+    .folha-da-casa__ecra[data-sentido="tras"] { transform: none; }
+  }
+}

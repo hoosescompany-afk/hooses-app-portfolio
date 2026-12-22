@@ -1,0 +1,416 @@
+/* ---------------------------------------------------------------------------
+   FORMULÁRIO DO CONVITE  ·  /convite/:token
+   ----------------------------------------------------------------------------
+   A página que o futuro inquilino abre pela ligação do gestor: fora da área
+   autenticada, sem casca, com a marca em cima, a atmosfera atrás e um cartão
+   de vidro com um passo de cada vez. Ver `paginas/Convite.tsx` e o caderno de
+   encargos de 7 de outubro de 2026, secção 4.
+
+   **Telemóvel primeiro.** As regras de base são as do ecrã estreito, e o
+   computador acrescenta-lhe ar a partir dos 641 px, o mesmo corte da norma do
+   texto de apoio. É uma coluna só, também no computador: um formulário lê-se
+   de cima para baixo, e duas colunas de campos fazem saltar o olho entre elas.
+
+   **Os componentes são os da biblioteca e os da casa**: `.o-card`, `.o-field`,
+   `.o-input`, `.o-select`, `.o-choice`, `.o-dropzone`, `.o-file`, a barra
+   `.passos` da reserva, os painéis brancos `.consumos__conta` das fichas e a
+   `.nota`. Aqui fica a disposição da página e o que muda por eles viverem
+   nela — e os alvos de 44 px que o caderno pede.
+   ------------------------------------------------------------------------ */
+
+.convite {
+  /* A goteira da página e o recuo do cartão saem por variável, porque os
+     painéis brancos sangram até ao bordo do cartão e têm de saber quanto é que
+     há para devolver. Os mesmos 16 da `.conteudo` no telemóvel. */
+  --convite-goteira: var(--o-space-6);
+  --convite-recuo: var(--o-space-6);
+  /* A largura da coluna. Chega para um IBAN numa linha ao lado do rótulo, e
+     não deixa um campo de nome do tamanho do ecrã de um portátil. */
+  --convite-coluna: 600px;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+@media (min-width: 641px) {
+  .convite {
+    --convite-goteira: var(--o-space-8);
+    --convite-recuo: var(--o-space-8);
+  }
+}
+
+/* A marca e a coluna partilham a mesma largura e a mesma goteira: o logótipo
+   começa onde começa o título, e não no canto do ecrã. */
+.convite__topo,
+.convite__conteudo {
+  width: 100%;
+  max-width: calc(var(--convite-coluna) + 2 * var(--convite-goteira));
+  margin-inline: auto;
+  padding-inline: var(--convite-goteira);
+}
+
+/* As medidas da barra da app — 72 de altura e 28 de logótipo no telemóvel, 88
+   e 32 no computador —, para a marca ter o mesmo tamanho que terá quando a
+   pessoa entrar na app. Sem barra: a marca assenta na atmosfera, porque aqui
+   não há nada que role por baixo dela. */
+.convite__topo {
+  display: flex;
+  align-items: center;
+  height: 72px;
+  margin-top: env(safe-area-inset-top, 0px);
+}
+.convite__marca { height: 28px; width: auto; }
+@media (min-width: 861px) {
+  .convite__topo { height: 88px; }
+  .convite__marca { height: 32px; }
+}
+
+.convite__conteudo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--o-space-7);
+  --o-vao-do-pai: var(--o-space-7);
+  padding-top: var(--o-space-3);
+  /* O ar em baixo, mais a área segura do aparelho, como na `.conteudo`: o
+     botão de continuar não pode ficar debaixo da barra de gestos. */
+  padding-bottom: calc(var(--o-space-12) + env(safe-area-inset-bottom, 0px));
+}
+
+.convite__cabecalho {
+  display: flex;
+  flex-direction: column;
+  gap: var(--o-space-3);
+}
+
+/* Um título que recebe o foco por programa — o do passo, ao mudar de passo, e
+   o da página, depois de confirmar — não leva o aro: não se chegou lá pelo
+   teclado, e o aro à volta de um título lia-se como um campo. */
+.convite :is(h1, h2)[tabindex="-1"]:focus { outline: none; }
+
+/* --- O cartão do formulário ------------------------------------------------ */
+
+/* Quando a página sobe até ao cartão, ao mudar de passo, pára um pouco antes
+   dele e não com o bordo colado ao topo do ecrã. */
+.convite__cartao { scroll-margin-top: var(--o-space-6); }
+
+/* A barra dos passos é a da reserva de um espaço, e lá vive no topo de uma
+   folha com o fio por baixo. Aqui o fio passa para a moldura, para ir de bordo
+   a bordo do cartão e não só de goteira a goteira. */
+.convite__barra {
+  padding: var(--o-space-6) var(--convite-recuo) var(--o-space-6);
+  border-bottom: 1px solid var(--o-border-subtle);
+}
+.convite__barra .passos { padding: var(--o-space-3) 0 0; border-bottom: 0; }
+/* O alvo de cada passo tem a altura de um dedo mesmo quando o nome sai da
+   vista, no telemóvel, e fica só a bola de 28. */
+.convite__barra .passos__alvo { min-height: 44px; }
+
+/* No telemóvel, cinco nomes a 13 não cabem lado a lado: "Emergência" e
+   "Documento" encostavam-se. Fica o nome do passo onde se está — o título por
+   baixo diz o mesmo por extenso —, e os outros saem da vista mas não do leitor
+   de ecrã, que é deles que os botões tiram o nome. A barra fica com menos
+   goteira, que as bolas não precisam dela. */
+@media (max-width: 440px) {
+  .convite__barra { padding-inline: var(--o-space-2); }
+  .convite__barra .passos__item:not(.is-atual) .passos__nome {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+}
+
+/* Um passo entra a deslizar do lado de onde se vem, como os da reserva: da
+   direita quando se avança, da esquerda quando se volta. Por `@starting-style`
+   e transição, porque o passo é remontado a cada mudança. O cartão corta o que
+   sai dele, e a página não ganha rolagem lateral. */
+.convite__passo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--o-space-8);
+  --o-vao-do-pai: var(--o-space-8);
+  padding: var(--o-space-7) var(--convite-recuo) var(--o-space-8);
+  opacity: 1;
+  transform: none;
+  transition: opacity var(--o-dur-menu) var(--o-ease-out),
+              transform var(--o-dur-menu) var(--o-ease-out);
+}
+@starting-style {
+  .convite__passo { opacity: 0; transform: translateX(12px); }
+  .convite__cartao[data-sentido="tras"] .convite__passo { transform: translateX(-12px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  @starting-style {
+    .convite__passo,
+    .convite__cartao[data-sentido="tras"] .convite__passo { transform: none; }
+  }
+}
+
+.convite__passo-cabecalho {
+  display: flex;
+  flex-direction: column;
+  gap: var(--o-space-3);
+}
+
+/* Os campos de um passo, uns por baixo dos outros. Mais afastados do que o vão
+   de dentro de cada campo (6), para a etiqueta de um não se ler como dica do
+   de cima. */
+.convite__campos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--o-space-7);
+}
+/* A nota da fotografia vive dentro de um `.o-field`, que tem 6 de vão: é esse
+   que ela desconta, para ficar a 16 do que explica, como em toda a app. */
+.convite__campos > .o-field { --o-vao-do-pai: var(--o-space-3); }
+
+/* **Alvos de 44 px**, como o caderno pede: um campo ou um botão do tamanho de
+   um dedo. A altura grande da biblioteca (46) nos campos e nos botões do
+   rodapé; a letra fica a da norma — 14 no computador, 16 nos campos do
+   telemóvel —, porque um controlo maior não é um controlo com letra maior. */
+.convite .o-input,
+.convite .o-select { height: var(--o-control-lg); }
+.convite__acoes .o-btn,
+.convite__galeria { --btn-h: var(--o-control-lg); }
+
+/* No iPhone, um campo de data escreve o valor ao centro, e era o único campo
+   da coluna a não começar à esquerda. */
+.convite input[type="date"]::-webkit-date-and-time-value { text-align: left; }
+
+/* O rodapé do cartão: Voltar à esquerda, discreto, e o passo seguinte à
+   direita, em tinta. No telemóvel o seguinte estica-se até ao Voltar — é o
+   botão que se procura com o polegar —, e sozinho, no primeiro passo, ocupa a
+   largura toda. */
+.convite__acoes {
+  padding: var(--o-space-6) var(--convite-recuo);
+  gap: var(--o-space-4);
+}
+.convite__seguir { margin-left: auto; }
+@media (max-width: 640px) {
+  .convite__seguir { flex: 1 1 auto; }
+}
+
+/* O "opcional" ao fim da etiqueta, à direita, como o da criação de conta, mas
+   ao tamanho da própria etiqueta: é parte do que se lê, e não uma legenda. */
+.campo__opcional {
+  margin-left: auto;
+  font-weight: var(--o-weight-regular);
+  color: var(--o-text-tertiary);
+}
+
+/* O erro que a loja devolve, no topo do passo. O texto do alerta da biblioteca
+   escreve 13 fixo; dentro de um cartão é texto de apoio, e segue a norma. */
+.convite .o-alert__text { font-size: var(--o-texto-apoio); }
+
+/* --- As condições e o resumo ----------------------------------------------- */
+
+/* Os painéis brancos sangram até aos bordos do cartão, como nas fichas: são uma
+   zona do cartão e não uma caixa a flutuar no vidro. O recuo é o do cartão, e
+   o raio sai — um painel que toca nos dois bordos com cantos redondos deixa
+   duas falhas de vidro a espreitar. */
+.convite .consumos__conta {
+  margin-inline: calc(var(--convite-recuo) * -1);
+  padding-inline: var(--convite-recuo);
+  border-radius: 0;
+}
+
+/* Um email ou um IBAN comprido parte, e encosta à direita como os outros
+   valores, em vez de empurrar o painel para fora do cartão. O IBAN parte entre
+   os grupos de quatro, que são os espaços que traz. */
+.convite .consumos__linha dd {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  text-align: right;
+}
+.convite__iban { font-variant-numeric: tabular-nums; }
+
+/* A legenda de valor fica nos 12, como em toda a app. A regra dela no
+   `casca.css` vale dentro da `.conteudo` e dos pop-ups, e esta página não tem
+   nenhum dos dois: sem isto, a norma do cartão punha-a nos 14, a empatar com o
+   valor que qualifica. */
+.convite .o-caption.legenda-de-valor { font-size: var(--o-text-xs); }
+
+/* Quando se paga a caução, por baixo do valor, na mesma coluna. */
+.convite__por-baixo {
+  display: block;
+  margin-top: var(--o-space-1);
+}
+
+/* O título de um bloco do resumo e o "Alterar" dele, na mesma linha. */
+.convite__bloco-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--o-space-5);
+}
+
+/* O "Alterar" e o "Trocar" são botões pequenos ao lado de uma etiqueta, e a
+   46 pesavam mais do que o bloco que abrem. Ficam pequenos à vista e grandes
+   ao dedo: a área de toque alarga-se por fora do desenho até aos 46 de
+   altura. */
+.convite__alterar,
+.convite__trocar {
+  position: relative;
+}
+.convite__alterar::after,
+.convite__trocar::after {
+  content: "";
+  position: absolute;
+  inset: calc(var(--o-space-4) * -1) calc(var(--o-space-2) * -1);
+}
+
+/* O "Trocar" e o "Escolher uma fotografia já tirada" são etiquetas com o campo
+   de ficheiro escondido lá dentro, e é o campo que recebe o foco. O anel do
+   `base.css` pinta-se nele, que tem um píxel e está cortado: não se via. Passa
+   para a etiqueta, que é o que se vê, com o mesmo anel e só pelo teclado,
+   como a zona da fotografia já faz com o `:focus-within`. */
+.convite__trocar:has(input:focus-visible),
+.convite__galeria:has(input:focus-visible) {
+  outline: 2px solid var(--o-focus-ring);
+  outline-offset: 2px;
+}
+
+/* --- O documento ------------------------------------------------------------ */
+
+/* O tipo de documento: três opções à vista, uma por linha, cada uma com a
+   linha inteira por alvo. */
+.convite__opcoes {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.convite__opcoes > legend {
+  padding: 0;
+  margin-bottom: var(--o-space-2);
+}
+/* A caixa redonda fica na primeira linha do texto, como manda a regra dos
+   ícones: o `.o-choice` alinha pelo topo, e o recuo de cima e de baixo dá os
+   44 sem a centrar. */
+.convite__opcao {
+  display: flex;
+  width: 100%;
+  min-height: 44px;
+  padding-block: var(--o-space-5);
+}
+
+/* A zona da fotografia: menos alta do que a da biblioteca, que foi desenhada
+   para largar ficheiros com o rato e aqui é quase sempre um toque. */
+.convite__fotografia { padding: var(--o-space-8) var(--o-space-7); }
+
+/* As palavras da zona mudam com o aparelho: no telemóvel o campo abre a câmara,
+   no computador abre os ficheiros. O segundo caminho — uma fotografia que já
+   está no telemóvel — só faz sentido onde o primeiro abre a câmara. */
+.convite__com-toque,
+.convite__galeria { display: none; }
+@media (pointer: coarse) {
+  .convite__com-toque { display: inline; }
+  .convite__com-rato { display: none; }
+  .convite__galeria { display: inline-flex; align-self: flex-start; }
+}
+
+/* A fotografia escolhida, na linha de ficheiro da biblioteca. O nome é o
+   conteúdo da linha, e segue a norma do texto de apoio; a biblioteca escreve
+   13 fixo. */
+.convite__ficheiro .o-file__name { font-size: var(--o-texto-apoio); }
+
+/* --- O consentimento --------------------------------------------------------- */
+
+.convite__autorizacao {
+  display: flex;
+  flex-direction: column;
+  gap: var(--o-space-4);
+  --o-vao-do-pai: var(--o-space-4);
+  padding-top: var(--o-space-7);
+  border-top: 1px solid var(--o-border-subtle);
+}
+/* A frase inteira é o alvo, e não só a caixa. */
+.convite__escolha { display: flex; width: 100%; }
+
+/* --- A confirmação ----------------------------------------------------------- */
+
+.convite__corpo {
+  gap: var(--o-space-7);
+  --o-vao-do-pai: var(--o-space-7);
+  padding: var(--o-space-7) var(--convite-recuo) var(--o-space-8);
+}
+
+/* O que acontece a seguir: as etapas do contrato numa coluna, com as bolas da
+   barra dos passos — cheias as que já aconteceram, com o halo a de agora — e
+   um fio entre elas. Só se dá por feito o que aconteceu. */
+.convite__etapas {
+  display: flex;
+  flex-direction: column;
+  gap: var(--o-space-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.convite__etapa {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--o-space-5);
+  font-size: var(--o-texto-apoio);
+  color: var(--o-text-tertiary);
+}
+/* O fio desce do centro de uma bola até à seguinte, por baixo do vão. */
+.convite__etapa:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  left: 13.5px;
+  top: 28px;
+  bottom: calc(var(--o-space-6) * -1);
+  width: 1px;
+  background: var(--o-border-strong);
+}
+.convite__etapa.is-feita:not(:last-child)::before { background: var(--o-accent-border); }
+
+.convite__bola {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 1.5px solid var(--o-border-strong);
+  border-radius: var(--o-radius-full);
+  font-size: var(--o-texto-apoio);
+  font-variant-numeric: tabular-nums;
+}
+.convite__etapa.is-feita { color: var(--o-text-secondary); }
+.convite__etapa.is-feita .convite__bola {
+  background: var(--o-accent);
+  border-color: var(--o-accent);
+  color: var(--o-accent-on);
+}
+.convite__etapa.is-atual { color: var(--o-text-primary); font-weight: var(--o-weight-medium); }
+.convite__etapa.is-atual .convite__bola {
+  border-color: var(--o-accent);
+  color: var(--o-accent-text);
+  background: var(--o-accent-soft);
+  box-shadow: 0 0 0 3px var(--o-accent-soft);
+}
+
+/* O texto ao lado da bola desce o que falta para a primeira linha ficar à
+   altura do centro dela: a regra dos ícones, aplicada a uma bola de 28 ao lado
+   de uma linha de 21. */
+.convite__etapa-texto {
+  display: flex;
+  flex-direction: column;
+  gap: var(--o-space-1);
+  min-width: 0;
+  padding-top: var(--o-space-2);
+  overflow-wrap: anywhere;
+}
+.convite__etapa-texto .legenda-de-valor { font-weight: var(--o-weight-regular); }
+/* Para onde vai o contrato — o email —, por baixo da etapa. Não é legenda de
+   valor, que diz quando ou quanto: é texto de apoio dentro de um cartão, e vai
+   no token, sem o peso da etapa de agora. */
+.convite__etapa-apoio {
+  font-size: var(--o-texto-apoio);
+  font-weight: var(--o-weight-regular);
+}

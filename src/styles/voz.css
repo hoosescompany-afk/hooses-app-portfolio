@@ -1,0 +1,108 @@
+/* ===========================================================================
+   VOZ E ÁUDIO · cópia do `css/ai.css` da biblioteca
+   ----------------------------------------------------------------------------
+   Copiado carácter a carácter do bloco "VOZ · .o-voice (gravar) e .o-audio
+   (ouvir)" de `Desktop/Human/UI UX components (Human)/css/ai.css`.
+
+   Vem só este bloco e não o ficheiro inteiro: o `ai.css` tem 1277 linhas de
+   componentes de inteligência artificial que esta app não usa, e vendorá-lo
+   todo era juntar mil linhas mortas para aproveitar sessenta. **No dia em que
+   for preciso um segundo componente de lá, este bloco sai daqui e o `ai.css`
+   entra em `src/styles/` como os outros quatro** — vendorado por inteiro, sem
+   uma linha mudada, como manda a regra 1 do `CLAUDE.md`.
+
+   Não se edita nada aqui dentro. O que a app lhe muda fica no fim do ficheiro,
+   na camada da app, como tudo o resto.
+   ======================================================================== */
+/* ---------------------------------------------------------------------------
+   VOZ  ·  .o-voice (gravar) e .o-audio (ouvir)
+   O botao circular com aro de progresso das referencias.
+   Estados: .is-idle .is-recording .is-processing
+   ------------------------------------------------------------------------ */
+.o-voice { display: inline-flex; align-items: center; gap: var(--o-space-6); }
+.o-voice__button {
+  position: relative;
+  display: grid; place-items: center;
+  width: 62px; height: 62px; flex: none;
+  border: 0;
+  border-radius: 50%;
+  background: var(--o-glass-bg-strong);
+  -webkit-backdrop-filter: blur(var(--o-glass-blur));
+  backdrop-filter: blur(var(--o-glass-blur));
+  color: var(--o-text-primary);
+  cursor: pointer;
+  box-shadow: var(--o-glass-highlight), var(--o-shadow-md);
+  transition: transform var(--o-dur-press) var(--o-ease-out),
+              color var(--o-dur-hover) ease;
+}
+.o-voice__button:active { transform: scale(0.95); }
+/* Aro de progresso: gradiente conico recortado em anel */
+.o-voice__button::before {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  background: conic-gradient(var(--o-accent) calc(var(--o-voice-pct, 0) * 1%), transparent 0);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 3px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 3px));
+  opacity: 0;
+  transition: opacity var(--o-dur-menu) var(--o-ease-out);
+}
+.o-voice.is-recording .o-voice__button::before { opacity: 1; }
+.o-voice.is-recording .o-voice__button { color: var(--o-danger); }
+.o-voice.is-processing .o-voice__button { color: var(--o-accent); }
+.o-voice.is-processing .o-voice__button .o-icon { animation: o-spin 700ms linear infinite; }
+
+.o-voice__meta { display: flex; flex-direction: column; gap: var(--o-space-3); min-width: 0; }
+.o-voice__state { font-size: var(--o-text-sm); color: var(--o-text-secondary); }
+.o-voice__time {
+  font-family: var(--o-font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--o-tracking-data);
+  font-size: var(--o-text-lg);
+}
+/* Barras de nivel: so se mexem enquanto grava */
+.o-levels { display: flex; align-items: center; gap: 3px; height: 22px; }
+.o-levels__bar {
+  width: 3px;
+  height: 100%;
+  border-radius: var(--o-radius-full);
+  background: var(--o-border-strong);
+  transform: scaleY(0.2);
+  transform-origin: center;
+  /* Escala em vez de altura: 12 barras a 9 quadros por segundo em `height`
+     obrigavam a recalcular o layout a cada mudanca. */
+  transition: transform 90ms linear, background-color var(--o-dur-hover) ease;
+}
+.o-voice.is-recording .o-levels__bar { background: var(--o-accent); }
+
+/* Reproducao */
+.o-audio {
+  display: inline-flex; align-items: center; gap: var(--o-space-5);
+  padding: var(--o-space-3) var(--o-space-5) var(--o-space-3) var(--o-space-3);
+  border-radius: var(--o-radius-full);
+  background: var(--o-glass-bg);
+  border: 1px solid var(--o-glass-border);
+  box-shadow: var(--o-glass-highlight);
+  max-width: 100%;
+}
+.o-audio__play {
+  display: grid; place-items: center;
+  width: 32px; height: 32px; flex: none;
+  border: 0; border-radius: 50%;
+  background: var(--o-action);
+  color: var(--o-action-text);
+  cursor: pointer;
+  transition: transform var(--o-dur-press) var(--o-ease-out);
+}
+.o-audio__play:active { transform: scale(0.92); }
+.o-audio__wave { display: flex; align-items: center; gap: 2px; height: 26px; min-width: 96px; flex: 1; }
+.o-audio__bar {
+  flex: 1;
+  min-width: 2px;
+  border-radius: var(--o-radius-full);
+  background: var(--o-border-strong);
+  transition: background-color var(--o-dur-hover) ease;
+}
+.o-audio__bar.is-played { background: var(--o-accent); }
+.o-audio__time { font-family: var(--o-font-mono); font-size: var(--o-text-2xs); color: var(--o-text-tertiary); flex: none; }

@@ -1,0 +1,105 @@
+/* ---------------------------------------------------------------------------
+   IMPORTAR CONTRATO  ·  o pop-up e a ficha de um contrato importado
+   ----------------------------------------------------------------------------
+   Ver docs/cadernos/2026-10-11-modelos-e-importar-contrato.md, secção 3,
+   `componentes/FolhaDeImportar.tsx` e `paginas/FichaDoContrato.tsx`.
+
+   Quase tudo é de outros sítios, e de propósito: a folha é a do "Novo
+   contrato" — a barra dos passos (`.passos`, com o tamanho de
+   `.novo-contrato__passos`), o painel branco de cada passo (`.marcar__ecra` e
+   `.novo-contrato__ecra`), as unidades em cartões, os grupos dos titulares, o
+   "A seguir" e o Voltar em madeira —, o ficheiro é o do "Marcar como assinado"
+   (`.assinado__ficheiro`, em `contratacao.css`), e os pares de campos, as
+   rubricas, o total e a unidade dentro do campo são os das condições
+   (`.condicoes__*`). Aqui fica só a disposição do que é novo: as ações da
+   página, os grupos de campos sem moldura, a caixa dos dados opcionais de cada
+   titular e a devolução da caução.
+
+   Só tokens. O texto de apoio vai pelo `--o-texto-apoio` das regras da casca
+   (as legendas e as dicas dentro de um pop-up já lá estão).
+   ------------------------------------------------------------------------ */
+
+/* --- As ações da página dos Contratos ----------------------------------------
+   "Novo contrato" e "Importar contrato" lado a lado, à direita do título. No
+   telemóvel cada botão já ocupa a linha toda (`.pagina__cabecalho .o-btn`, no
+   `casca.css`), e o grupo também, para os dois ficarem um por baixo do outro. */
+.contratos__accoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--o-space-4);
+}
+@media (max-width: 560px) {
+  .contratos__accoes { width: 100%; }
+}
+
+/* --- O pop-up ----------------------------------------------------------------- */
+
+/* O parágrafo de abertura de cada passo encosta ao topo do painel, como na
+   nova casa. */
+.importar__ecra > .o-body { margin: 0; }
+
+/* No iPhone, um campo de data escreve o valor ao centro, e era o único da
+   coluna a não começar à esquerda. */
+.importar input[type="date"]::-webkit-date-and-time-value { text-align: left; }
+
+/* Um grupo de campos com uma etiqueta — o prazo, o documento, o contacto de
+   emergência —: o `fieldset` perde a moldura do navegador, e o que agrupa é a
+   etiqueta e o vão, como na mensalidade das condições. */
+.importar__grupo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--o-space-5);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.importar__grupo > legend {
+  margin-bottom: var(--o-space-3);
+  padding: 0;
+}
+/* O selector do prazo é do tamanho do que leva, encostado à esquerda. */
+.importar__grupo > .seletor { align-self: flex-start; }
+
+/* Um campo que leva pouco — a duração, a caução, um dia — fica com a largura de
+   um valor, em vez de atravessar o pop-up. */
+.importar__curto { max-width: 240px; }
+
+/* A caixa dos dados opcionais de cada titular: o botão que a abre, com a seta
+   a virar, e os campos por baixo, um pouco mais afastados entre si do que os
+   quatro obrigatórios, porque são grupos. */
+.importar__mais { align-self: flex-start; }
+.importar__mais .o-icon { transition: transform var(--o-dur-menu) var(--o-ease-out); }
+.importar__mais[aria-expanded="true"] .o-icon { transform: rotate(180deg); }
+@media (prefers-reduced-motion: reduce) {
+  .importar__mais .o-icon { transition: none; }
+}
+.importar__opcionais {
+  display: flex;
+  flex-direction: column;
+  gap: var(--o-space-6);
+  --o-vao-do-pai: var(--o-space-6);
+}
+
+/* A devolução da caução: a caixa e, ligada ela, os campos por baixo, mais
+   perto dela do que do resto, porque são a resposta dela. */
+.importar__devolucao {
+  display: flex;
+  flex-direction: column;
+  gap: var(--o-space-5);
+  --o-vao-do-pai: var(--o-space-5);
+}
+
+/* O que está por acertar e não tem campo à vista: as notas, juntas, no fim do
+   passo. */
+.importar__por-acertar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--o-space-3);
+  --o-vao-do-pai: var(--o-space-3);
+}
+
+/* --- A ficha de um contrato importado -----------------------------------------
+   "Desfazer importação" fecha a secção do contrato, depois dos atalhos, e não
+   se estica: é uma ação rara, e não o que se vem cá fazer. */
+.ficha-do-contrato__desfazer { align-self: flex-start; }

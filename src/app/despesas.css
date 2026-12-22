@@ -1,0 +1,50 @@
+/* ---------------------------------------------------------------------------
+   DESPESAS
+   ----------------------------------------------------------------------------
+   O mês por cima, os cartões da lista, a ficha e a folha de uma despesa
+   (caderno `docs/cadernos/2026-10-12-despesas.md`). As linhas das regulares são
+   as da Utilização (`.uso__linha`), e os números de cima os `Indicadores`.
+   ------------------------------------------------------------------------ */
+
+/* O mês com as setas de um lado e do outro, como o calendário da folha do
+   residente, e "Este mês" a seguir quando se está noutro. */
+.despesas__mes {
+  display: flex;
+  align-items: center;
+  gap: var(--o-space-3);
+  flex-wrap: wrap;
+}
+.despesas__mes .grafico__titulo { min-width: 9.5em; justify-content: center; }
+
+/* O cartão da lista: o ícone pela primeira linha (regra 5). */
+.despesa__cartao { align-items: flex-start; }
+.despesa__cartao .residente__seta { align-self: center; }
+.despesa__valor {
+  font-size: var(--o-texto-apoio);
+  font-weight: var(--o-weight-semibold);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--o-text-primary);
+}
+/* Uma vez não feita: o que foi riscado, e o cartão mais apagado; a etiqueta diz
+   porquê, que a cor nunca vai sozinha. */
+.despesa--nao-feita .residente__nome { text-decoration: line-through; }
+.despesa--nao-feita .residente__icone { opacity: 0.55; }
+
+/* As ligações da ficha — a ocorrência, o contrato, a regra —, uma por linha,
+   com o ícone pela primeira linha do texto. */
+.despesa__ligacoes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--o-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--o-texto-apoio);
+}
+.despesa__ligacoes li {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--o-space-3);
+}
+.despesa__ligacoes .o-icon { flex: none; margin-top: 2px; color: var(--o-text-secondary); }

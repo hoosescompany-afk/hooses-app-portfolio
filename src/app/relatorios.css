@@ -1,0 +1,132 @@
+/* ---------------------------------------------------------------------------
+   RELATÓRIOS
+   ----------------------------------------------------------------------------
+   A conta do senhorio num mês (caderno `docs/cadernos/2026-10-12-relatorios.md`).
+   A escolha de quem e o mês vestem as peças da Utilização e das Despesas
+   (`.uso__barra`, `.despesas__mes`), os números os `Indicadores`, as linhas as
+   do Painel e o gráfico o de `grafico.css`. O que é só daqui é a conta, que é
+   uma tabela, e a grelha dos cartões.
+   ------------------------------------------------------------------------ */
+
+/* As duas acções do cabeçalho juntas: o PDF e o email. */
+.relatorio__accoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--o-space-3);
+}
+
+/* Dois cartões lado a lado só quando cada um fica com largura para a conta e
+   para seis pares de colunas; abaixo disso, um por baixo do outro. */
+.relatorio__grelha {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: var(--o-space-6);
+}
+@media (min-width: 1100px) {
+  .relatorio__grelha { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* A frase do mês, por cima da conta: é o que se lê primeiro. */
+.relatorio__frase {
+  font-size: var(--o-texto-apoio);
+  line-height: var(--o-leading-normal);
+  color: var(--o-text-primary);
+}
+
+/* --- A conta ----------------------------------------------------------------
+
+   Uma demonstração de resultados: o rótulo à esquerda e os dois valores à
+   direita, alinhados pelos algarismos. Os grupos a cheio, com um filete por
+   cima; as linhas de cada grupo recuadas e mais apagadas; o resultado no fim,
+   com o filete firme. Tudo ao tamanho do texto de apoio: o resultado não
+   cresce, distingue-se pelo peso e pelo filete. */
+.relatorio__conta {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--o-texto-apoio);
+  font-variant-numeric: tabular-nums;
+}
+.relatorio__conta th,
+.relatorio__conta td {
+  padding: var(--o-space-2) 0;
+  font-weight: var(--o-weight-regular);
+  text-align: right;
+  vertical-align: top;
+}
+.relatorio__conta td {
+  padding-left: var(--o-space-5);
+  white-space: nowrap;
+}
+.relatorio__conta th[scope="row"] { text-align: left; }
+.relatorio__conta thead th {
+  padding-top: 0;
+  padding-bottom: var(--o-space-2);
+  color: var(--o-text-tertiary);
+}
+.relatorio__conta thead th + th { padding-left: var(--o-space-5); }
+
+.relatorio__conta [data-nivel="grupo"] > * {
+  padding-top: var(--o-space-4);
+  border-top: 1px solid var(--o-border-subtle);
+  font-weight: var(--o-weight-semibold);
+  color: var(--o-text-primary);
+}
+.relatorio__conta [data-nivel="linha"] > * { color: var(--o-text-secondary); }
+.relatorio__conta [data-nivel="linha"] > th { padding-left: var(--o-space-5); }
+.relatorio__conta [data-nivel="resultado"] > * {
+  padding-top: var(--o-space-4);
+  border-top: 1.5px solid var(--o-border-strong);
+  font-weight: var(--o-weight-bold);
+  color: var(--o-text-primary);
+}
+/* A média por mês do resultado e do fluxo, logo por baixo deles: sem filete nem
+   recuo, que não é parte de um grupo, e mais apagada, que é uma leitura do
+   número de cima. */
+.relatorio__conta [data-nivel="media"] > * {
+  padding-top: 0;
+  color: var(--o-text-secondary);
+}
+/* O que fica à parte e não soma a nada (as obras e o equipamento): separado do
+   fim da conta por um filete leve, sem o peso de um resultado. */
+.relatorio__conta [data-nivel="aparte"] > * {
+  padding-top: var(--o-space-4);
+  border-top: 1px solid var(--o-border-subtle);
+  color: var(--o-text-secondary);
+}
+
+/* Com a comparação, a conta tem quatro colunas de valores: num ecrã estreito,
+   rola de lado dentro do cartão em vez de apertar os números. */
+.relatorio__tabela {
+  overflow-x: auto;
+  margin-inline: calc(var(--o-space-2) * -1);
+  padding-inline: var(--o-space-2);
+}
+.relatorio__tabela .relatorio__conta { min-width: 100%; }
+.relatorio__tabela .relatorio__conta th[scope="row"] { min-width: 12em; }
+
+/* As notas por baixo da conta, juntas. */
+.relatorio__notas {
+  display: flex;
+  flex-direction: column;
+  gap: var(--o-space-3);
+}
+
+/* --- A rentabilidade --------------------------------------------------------
+
+   Os blocos — o investimento, o ano, o valor da casa, a recuperação — em duas
+   colunas no computador e numa no telemóvel, cada um com as linhas da conta,
+   sem recuo, e o total a cheio com o filete firme. */
+.relatorio__blocos {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--o-space-6) var(--o-space-8);
+  align-items: start;
+}
+@media (min-width: 900px) {
+  .relatorio__blocos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.relatorio__blocos thead th:first-child { text-align: left; }
+.relatorio__conta [data-nivel="linha-plana"] > * { color: var(--o-text-secondary); }
+

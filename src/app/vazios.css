@@ -1,0 +1,105 @@
+/* O estado vazio de uma página inteira (`EstadoVazio`) e os primeiros passos.
+   Caderno: `docs/cadernos/2026-10-28-primeiro-uso-e-imagens.md`.
+
+   Uma secção da página, alinhada à esquerda: o título e o texto à esquerda e a
+   cena do tema à direita, a 3:2, que é a proporção das cenas da série. No
+   telemóvel a cena não vai (o mesmo corte dos indicadores do Painel), e fica só
+   o texto. Só tokens. */
+
+.estado-vazio__corpo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--o-space-6);
+  align-items: center;
+}
+@media (min-width: 600px) {
+  /* A cena no máximo a 45 % da largura e a 320 px de altura: a madeira e a luz
+     quente da série não passam do oitavo do que se vê na página. */
+  .estado-vazio--com-cena .estado-vazio__corpo {
+    grid-template-columns: minmax(0, 1fr) minmax(0, min(45%, 480px));
+  }
+}
+
+.estado-vazio__texto {
+  display: flex;
+  flex-direction: column;
+  gap: var(--o-space-3);
+  min-width: 0;
+}
+.estado-vazio__apoio {
+  display: flex;
+  flex-direction: column;
+  gap: var(--o-space-3);
+  font-size: var(--o-texto-apoio);
+  color: var(--o-text-secondary);
+  max-width: 62ch;
+}
+.estado-vazio__apoio > p { margin: 0; }
+.estado-vazio__ligacao {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--o-space-3);
+  margin-top: var(--o-space-2);
+}
+
+/* A cena, enquadrada como uma fotografia, com o raio do tile e o marcador da
+   atmosfera por baixo enquanto não chega. */
+.estado-vazio__cena {
+  display: block;
+  aspect-ratio: 3 / 2;
+  max-height: 320px;
+  width: 100%;
+  border-radius: var(--o-radius-md);
+  border-bottom: 0;
+  overflow: hidden;
+}
+
+/* --- Os primeiros passos, no Painel ------------------------------------------- */
+
+/* O cartão dos primeiros passos tem o ritmo dos outros do Painel. Com cena, a
+   lista à esquerda e a cena à direita, como o estado vazio. */
+.primeiros-passos__corpo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--o-space-6);
+  align-items: start;
+}
+@media (min-width: 600px) {
+  .primeiros-passos--com-cena .primeiros-passos__corpo {
+    grid-template-columns: minmax(0, 1fr) minmax(0, min(40%, 440px));
+  }
+}
+.primeiros-passos__lista { display: flex; flex-direction: column; gap: var(--o-space-6); min-width: 0; }
+
+/* Um passo feito fica com o visto no azulejo, cheio de acento, e o título
+   cede para o texto secundário: continua a ler-se e a levar ao sítio. */
+.primeiros-passos__feito .residente__icone {
+  background: var(--o-accent);
+  color: var(--o-accent-on);
+}
+.primeiros-passos__feito .painel__titulo { color: var(--o-text-secondary); }
+
+/* Um passo que se dá num pop-up é um botão com o desenho da linha. O
+   `button.residente__alvo` da casca tira o enchimento aos botões, e por isso a
+   linha repõe o seu. */
+button.painel__linha {
+  width: 100%;
+  padding-block: var(--o-space-5);
+  padding-inline: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* --- As boas-vindas do residente, no Início ------------------------------------- */
+
+/* O título à esquerda e o "Já vi" à direita, na primeira linha. */
+.boas-vindas__cabecalho {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--o-space-5);
+}

@@ -1,0 +1,92 @@
+/* A empresa que arrenda: os campos dela (`CamposDaEmpresa`), a folha da gestão,
+   a página da ligação e a ficha (caderno docs/cadernos/2026-11-11-empresa-arrendataria.md).
+   Só tokens da biblioteca; o molde é o dos campos do convite e das folhas da casa. */
+
+.campos-da-empresa {
+  display: flex;
+  flex-direction: column;
+  gap: var(--o-space-8);
+}
+
+.campos-da-empresa__grupo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--o-space-6);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.campos-da-empresa__grupo > legend {
+  padding: 0;
+  margin-bottom: var(--o-space-4);
+}
+
+/* Dois campos curtos lado a lado (o código postal e a localidade, o documento e
+   o número), um por baixo do outro no telemóvel. */
+.campos-da-empresa__par {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: var(--o-space-5);
+}
+@media (max-width: 599px) {
+  .campos-da-empresa__par { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Cada representante num tile recolhido, como as linhas de uma lista dentro de
+   um pop-up: é uma coisa que se acrescenta e se tira. */
+.campos-da-empresa__representante {
+  display: flex;
+  flex-direction: column;
+  gap: var(--o-space-5);
+  padding: var(--o-space-5);
+  border-radius: var(--o-radius-md);
+  background: var(--o-surface-inset);
+  border: var(--o-border-width) solid var(--o-border-subtle);
+}
+.campos-da-empresa__cabeca {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--o-space-4);
+}
+.campos-da-empresa__erro { margin: 0; }
+
+/* Quem arrenda, no "Novo contrato" e no "Importar contrato": as duas opções e,
+   com uma empresa, a escolha dela e o que se pode fazer. */
+.quem-arrenda {
+  display: flex;
+  flex-direction: column;
+  gap: var(--o-space-6);
+}
+.quem-arrenda__empresa {
+  display: flex;
+  flex-direction: column;
+  gap: var(--o-space-4);
+}
+.quem-arrenda__accoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--o-space-3);
+}
+
+/* A ficha da empresa: as mesmas colunas das outras fichas. */
+.ficha-da-empresa__ligacao {
+  display: flex;
+  flex-direction: column;
+  gap: var(--o-space-4);
+}
+.ficha-da-empresa__accoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--o-space-3);
+}
+
+/* A empresa à cabeça do primeiro passo da ficha do rascunho. */
+.percurso__empresa {
+  display: flex;
+  flex-direction: column;
+  gap: var(--o-space-4);
+  padding-bottom: var(--o-space-5);
+  border-bottom: var(--o-border-width) solid var(--o-border-subtle);
+}

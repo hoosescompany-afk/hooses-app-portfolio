@@ -1,0 +1,19 @@
+/* ---------------------------------------------------------------------------
+   INQUILINOS  ·  a lista das pessoas, em tabela e em cartões
+   ----------------------------------------------------------------------------
+   Ficheiro próprio, como o do Painel: a lista é irmã da dos Quartos e usa as
+   mesmas peças; aqui fica só o que é dela.
+
+   Quase nada é. Os cartões são os dos Quartos tal como estão — a grelha
+   `.quartos__cartoes`, o lado `.quartos__lado` com a etiqueta e o valor, a
+   linha de baixo `.reserva__meta` —, a barra de filtros é a partilhada e a
+   vista é a `.quartos__vista`. O prefixo `quartos__` ficou por não ser só
+   deles: é dívida de nome, como o `residente__`, e renomeia-se no
+   `gestao.css` e nas duas páginas ao mesmo tempo, ou não se renomeia.
+   ------------------------------------------------------------------------ */
+
+/* Os telemóveis em algarismos tabulares, como todos os números da app: numa
+   coluna, os grupos de cada número ficam uns por baixo dos outros, e lê-se de
+   relance qual é diferente. A biblioteca só os dá às colunas numéricas, que
+   encostam à direita — e um telemóvel não é uma quantidade, fica à esquerda. */
+.inquilinos__telemovel { font-variant-numeric: tabular-nums; }

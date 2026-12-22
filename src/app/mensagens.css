@@ -1,0 +1,107 @@
+/* ---------------------------------------------------------------------------
+   MENSAGENS  ·  a caixa de entrada da gestão
+   ----------------------------------------------------------------------------
+   A lista usa as peças das outras listas da gestão, e a ficha as da conversa
+   do Grupo (`.conversa*`, em `casca.css`), que é a mesma conversa vista do
+   outro lado. Fica aqui só o que é da gestão. Caderno
+   `docs/cadernos/2026-10-15-caixa-de-entrada.md`.
+   ------------------------------------------------------------------------ */
+
+/* O cartão alinha a pessoa e a etiqueta pela primeira linha do texto (regra
+   5), como o da Manutenção; a seta fica ao meio, que é do cartão. */
+.mensagens__cartao { align-items: flex-start; }
+.mensagens__cartao > .residente__seta { align-self: center; }
+
+/* A última mensagem numa linha só, cortada: a conversa inteira está na ficha. */
+.mensagens__previsao {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mensagens__quem { display: inline-flex; align-items: center; gap: var(--o-space-3); }
+
+/* --- A ficha ------------------------------------------------------------- */
+
+/* A conversa é a única coisa que rola, como no Grupo: a folha é uma coluna com
+   tecto, o corpo fica com o que sobra do cabeçalho e do rodapé, e dentro dele as
+   notas ficam por cima e a conversa rola. Com o corpo a rolar também, as notas
+   empurravam a conversa e havia duas barras, uma dentro da outra. A caixa de
+   escrever fica no rodapé, sempre à vista, e o que se lê é o que está mais
+   perto dela. */
+.folha--conversa[open] {
+  display: flex;
+  flex-direction: column;
+  max-height: min(88dvh, 880px);
+}
+.folha--conversa .folha__agarrar,
+.folha--conversa .folha__cabecalho,
+.folha--conversa .o-modal__foot { flex: none; }
+.folha--conversa .o-modal__body {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: none;
+  /* Só rola quando as notas e o mínimo da conversa não cabem: num telemóvel
+     pequeno, com duas notas à cabeça. De resto, quem rola é a conversa. E não
+     passa a rolagem à página por trás da folha. */
+  overflow: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+}
+.folha--conversa .conversa {
+  flex: 1 1 auto;
+  /* Um mínimo que encolhe com o ecrã: num telemóvel pequeno, os 9rem inteiros
+     empurravam a última mensagem para baixo do rodapé. E, no fim da conversa, a
+     rolagem passa ao corpo, para se chegar ao que ainda ficar por baixo (no Grupo
+     a conversa não a passa, porque lá não há nada por baixo). */
+  min-height: min(9rem, 18dvh);
+  overscroll-behavior-y: auto;
+  padding-bottom: var(--o-space-3);
+}
+
+.ficha-da-conversa {
+  display: flex;
+  flex-direction: column;
+  gap: var(--o-space-4);
+  flex: 1 1 auto;
+  min-height: 0;
+}
+.ficha-da-conversa > .nota { flex: none; }
+/* Largar em qualquer ponto da folha: acende como a janela do Grupo, por dentro
+   do bordo, que por fora o vidro o cortava. */
+.folha--conversa[data-a-largar] {
+  outline: 1.5px dashed var(--o-accent);
+  outline-offset: calc(var(--o-space-2) * -1);
+}
+.folha--conversa[data-a-largar] * { pointer-events: none; }
+
+/* O cabeçalho preso: a pessoa, onde, as ligações às fichas e o estado. */
+.ficha-da-conversa__quem { display: flex; align-items: flex-start; gap: var(--o-space-4); }
+.ficha-da-conversa__quem > .o-badge { flex: none; margin-left: auto; }
+.ficha-da-conversa__ligacoes { display: flex; flex-direction: column; gap: var(--o-space-2); min-width: 0; }
+.ficha-da-conversa__acoes-de-ligacao {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--o-space-2) var(--o-space-5);
+  font-size: var(--o-texto-apoio);
+}
+
+/* O rodapé leva a caixa de escrever, e não uma fila de botões: em coluna, e a
+   ocupar a largura toda. */
+.folha--conversa .o-modal__foot { display: block; }
+.ficha-da-conversa__rodape { display: flex; flex-direction: column; gap: var(--o-space-3); }
+.ficha-da-conversa__rodape > p { margin: 0; }
+.ficha-da-conversa__feito { display: flex; flex-wrap: wrap; align-items: center; gap: var(--o-space-3); }
+/* As regiões vivas do rodapé (a frase da marca e a recusa) estão sempre montadas,
+   para quem ouve as ouvir quando mudam; vazias, saem do fluxo, para o rodapé não
+   ganhar um vão por cada uma. */
+.ficha-da-conversa__viva:empty {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.ficha-da-conversa__seguinte { display: flex; flex-wrap: wrap; gap: var(--o-space-3); }
